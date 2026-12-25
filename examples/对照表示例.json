@@ -1,0 +1,7 @@
+{
+  "_说明": "dll文案.py 的对照表格式：左边必须是 dll 里逐字相同的原文，右边是中文。右边每个字占 2 字节，字数不能超过左边原文的字数（列表命令会告诉你每条的容量）。",
+  "Enable Mod": "启用本模组",
+  "Turn the mod on or off": "打开或关闭这个模组",
+  "Ignore Treasure Chests": "忽略宝箱",
+  "Minimum Catches Required": "所需最少钓鱼数"
+}

@@ -1,0 +1,16 @@
+{
+    "Format": "2.0.0",
+    "Changes": [
+        {
+            "Action": "EditData",
+            "Target": "Data/Objects",
+            "Entries": {
+                "Demo.Item": {
+                    "Name": "{{i18n:item.name}}",
+                    "DisplayName": "{{i18n:item.display-name}}",
+                    "Description": "{{i18n:item.description}}"
+                }
+            }
+        }
+    ]
+}

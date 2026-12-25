@@ -1,0 +1,8 @@
+{
+    "Name": "示例 钓鱼助手",
+    "Author": "Demo",
+    "Version": "1.0.0",
+    "Description": "演示用的假 mod，只放 i18n 没有 zh.json。",
+    "UniqueID": "Demo.FishingHelper",
+    "EntryDll": "FishingHelper.dll"
+}

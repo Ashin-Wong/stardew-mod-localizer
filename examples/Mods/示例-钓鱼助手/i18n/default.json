@@ -1,0 +1,11 @@
+{
+    "config.title": "Fishing Helper",
+    "config.show-catch-rate.name": "Show catch rate",
+    "config.show-catch-rate.desc": "Whether to show the catch rate above the fishing bar.",
+    "config.min-legendary.name": "Legendary fish threshold",
+    "config.min-legendary.desc": "Only notify when a fish worth more than %value is hooked.",
+    "hud.catch-rate": "Catch rate: {{percent}}%",
+    "hud.perfect": "Perfect!",
+    "hud.missed": "It got away...",
+    "letter.intro": "Hi @,#$e#I heard you like fishing. Hold the rod steady and the fish will come to you.$h"
+}

@@ -1,0 +1,10 @@
+{
+    "Name": "示例 内容包",
+    "Author": "Demo",
+    "Version": "1.0.0",
+    "Description": "演示用 Content Patcher 内容包，已用 {{i18n:}} 占位。",
+    "UniqueID": "Demo.Pack",
+    "ContentPackFor": {
+        "UniqueID": "Pathoschild.ContentPatcher"
+    }
+}

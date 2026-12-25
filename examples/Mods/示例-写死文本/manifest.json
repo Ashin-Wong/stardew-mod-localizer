@@ -1,0 +1,10 @@
+{
+    "Name": "示例 写死文本",
+    "Author": "Demo",
+    "Version": "1.0.0",
+    "Description": "演示用内容包，文本直接写在 content.json 里，没有 i18n。",
+    "UniqueID": "Demo.Hardcoded",
+    "ContentPackFor": {
+        "UniqueID": "Pathoschild.ContentPatcher"
+    }
+}

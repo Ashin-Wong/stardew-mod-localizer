@@ -1,0 +1,23 @@
+# 本地运行产物，不进仓库
+工作区/
+报告/
+待译/
+测试样本/输出/
+__pycache__/
+*.pyc
+
+# 游戏官方文本整理出来的表，版权属游戏本体，不随仓库分发
+术语表.csv
+官方对照.csv
+
+# 备份文件
+*.bak
+*.dll.bak
+manifest.json.bak
+zh.json.bak
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

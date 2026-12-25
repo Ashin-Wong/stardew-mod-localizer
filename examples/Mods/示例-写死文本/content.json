@@ -1,0 +1,16 @@
+{
+    "Format": "2.0.0",
+    "Changes": [
+        {
+            "Action": "EditData",
+            "Target": "Data/Objects",
+            "Entries": {
+                "Demo.Cake": {
+                    "Name": "Honey Cake",
+                    "DisplayName": "Honey Cake",
+                    "Description": "A dense cake soaked in wildflower honey. Grandpa would have loved it."
+                }
+            }
+        }
+    ]
+}
