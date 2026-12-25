@@ -10,17 +10,17 @@
   <img alt="offline" src="https://img.shields.io/badge/offline-ready-lightgrey">
 </p>
 
-## ⚡ 一键开跑
+## ⚡ 一句话开跑
 
-1. **拿到仓库**：`git clone https://github.com/Ashin-Wong/stardew-mod-localizer`，或右上角 **Code → Download ZIP** 解压。
-2. **在仓库目录里打开一个能执行命令的 AI**：Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行。
-3. **粘贴下面整段**，只把 `<Mods 路径>` 换成你的 Mods 文件夹，剩下等它跑完、重启游戏即可。
+把你的 Mods 路径填进下面这句，整段发给任意能执行命令的 AI（Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行）：
 
 ```text
-你是帮我把星露谷英文 mod 汉化成中文的执行代理。工具目录就是当前仓库根目录（里面有 一键汉化.py；如果当前目录没有，先执行 git clone https://github.com/Ashin-Wong/stardew-mod-localizer 再进去），Mods 目录是 "<Mods 路径>"。直接动手不要问我确认：① 在工具目录执行 python 一键汉化.py 准备 "<Mods 路径>"；② 读 工作区/AI指令.md 并严格照它执行——note 写「官方原句」的 zh 不许改、写「记忆库」的一致优先，其余 zh 为空的 entries 翻成简体中文，{{...}}、{0}、%value、$h、#$e# 等占位符和 terms 里的官方译名一个字都不许动，只改 zh 字段，UTF-8 无 BOM 存回原路径；条目多就先 python 一键汉化.py 分段，逐批处理 工作区/批次/*.json 再 合并；③ 依次跑 润色、安装、体检，体检里哪条不通过就修哪条再重跑，直到全过，然后跑 名称 并按官方译名给出中文 mod 名执行 名称安装（默认写成「中文名（English）」）；④ GMCM 配置界面里如果还有英文选项名或英文 NPC 名字，用 dll文案.py 列表/翻译 和 powershell dll_npc_name.ps1 -Action check|patch 补掉；所有自动生成的 .bak 一个都不许删；⑤ 最后汇报：动了哪些 mod、各改多少条、体检结果、哪些写死在 content.json 改不了、哪些要重启游戏才生效。禁止改 mod 里其它文件、禁止碰 UniqueID 和 config.json；如果你不能执行命令或读写本地文件，就只输出我该逐条运行的命令和待填的 json，不许假装完成。
+请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。我的 mod 文件夹路径是：<粘贴你的 Mods 完整路径>
 ```
 
-<sub>代码块右上角可一键复制 · AI 不能执行命令时会退化成把命令列给你，不会假装完成 · 翻译规则全在工具自动生成的 `工作区/AI指令.md`，工具更新后无需改提示词</sub>
+- 流程、翻译规则、校验标准、dll 进阶全在 [**AI任务书.md**](AI任务书.md)，AI 会自己读，你不需要再看。
+- 本地还没有仓库没关系，任务书里会让它先 `git clone`；若它打不开 GitHub 页面，给它 raw 地址：`https://raw.githubusercontent.com/Ashin-Wong/stardew-mod-localizer/main/AI任务书.md`
+- 只能聊天、不能执行命令的 AI，会退化成把命令逐条列给你，不会假装完成。
 
 ---
 
@@ -113,6 +113,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 <summary><b>▶ 目录结构</b></summary>
 
 ```
+AI任务书.md         给 AI 执行代理看的完整流程（一句话就能开跑的关键）
 一键汉化.py          命令行主入口（准备/安装/体检/名称…）
 汉化流水线.py        内核：扫描、抽取、写入、校验、双语规则
 dll文案.py          .dll 里 #US 堆字符串的原地替换
@@ -133,6 +134,6 @@ MIT，见 [LICENSE](LICENSE)。作者署名可自行替换成你的名字或 Git
 
 A dependency-free toolkit that localizes Stardew Valley mods into Chinese: fills `i18n/zh.json`, rewrites `manifest.json` display names, patches hard-coded `#US` strings inside mod DLLs in place, and fixes NPC lists showing internal IDs in Generic Mod Config Menu. Every write is backed up first. Python standard library only, offline-ready, Windows-focused.
 
-**Fastest path**: clone the repo, open any command-capable AI agent in the repo folder, paste the prompt block at the top of this README, replace `<Mods 路径>` with your Mods folder, let it run. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
+**One-liner**: send any command-capable AI agent: *“请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。我的 mod 文件夹路径是：<你的 Mods>`* — the agent reads [AI任务书.md](AI任务书.md) and does the rest. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
 
 </details>
