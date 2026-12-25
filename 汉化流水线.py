@@ -86,7 +86,8 @@ def strip_json_extras(text):
             idx = pos + 2
         lines.append(line)
     text = "\n".join(lines)
-    text = re.sub(r",(\s*[}\])", r"\1", text)
+    text = re.sub(r",(\s*)}", r"\1}", text)      # 去掉 } 前的结尾逗号
+    text = re.sub(r",(\s*)]", r"\1]", text)      # 去掉 ] 前的结尾逗号
     return text
 
 
