@@ -1,8 +1,24 @@
 # 星露谷 Mod 汉化流水线
 
-把星露谷（Stardew Valley）的英文 mod 一键变成中文：**只读你的本地文件，全部用 Python 标准库，离线可跑，改前自动备份**。
+## ⚡ 一键开跑：把下面这段复制给 AI，等它翻完就行
+
+先在本地有这份仓库（`git clone https://github.com/Ashin-Wong/stardew-mod-localizer`，或点右上角 **Code → Download ZIP** 解压），然后在**仓库目录里**打开任意能执行命令的 AI（Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版…），把下面整段粘进去，**只把 `<Mods 路径>` 换成你自己的 Mods 文件夹**，其它一个字都不用改。
+
+> 代码块右上角有复制按钮，点一下就能拿走。AI 要是不能执行命令，它会退化成把命令逐条列给你，不会假装做完。
+
+```text
+你是帮我把星露谷英文 mod 汉化成中文的执行代理。工具目录就是当前仓库根目录（里面有 一键汉化.py；如果当前目录没有，先执行 git clone https://github.com/Ashin-Wong/stardew-mod-localizer 再进去），Mods 目录是 "<Mods 路径>"。直接动手不要问我确认：① 在工具目录执行 python 一键汉化.py 准备 "<Mods 路径>"；② 读 工作区/AI指令.md 并严格照它执行——note 写「官方原句」的 zh 不许改、写「记忆库」的一致优先，其余 zh 为空的 entries 翻成简体中文，{{...}}、{0}、%value、$h、#$e# 等占位符和 terms 里的官方译名一个字都不许动，只改 zh 字段，UTF-8 无 BOM 存回原路径；条目多就先 python 一键汉化.py 分段，逐批处理 工作区/批次/*.json 再 合并；③ 依次跑 润色、安装、体检，体检里哪条不通过就修哪条再重跑，直到全过，然后跑 名称 并按官方译名给出中文 mod 名执行 名称安装（默认写成「中文名（English）」）；④ GMCM 配置界面里如果还有英文选项名或英文 NPC 名字，用 dll文案.py 列表/翻译 和 powershell dll_npc_name.ps1 -Action check|patch 补掉；所有自动生成的 .bak 一个都不许删；⑤ 最后汇报：动了哪些 mod、各改多少条、体检结果、哪些写死在 content.json 改不了、哪些要重启游戏才生效。禁止改 mod 里其它文件、禁止碰 UniqueID 和 config.json；如果你不能执行命令或读写本地文件，就只输出我该逐条运行的命令和待填的 json，不许假装完成。
+```
+
+翻译质量全部交给 `工作区/AI指令.md`（工具自动生成）把关：官方译名、占位符、语气、信达雅都在里面，AI 读到的是最新规则，所以不用你手写提示词。
+
+## 它是什么
+
+把星露谷（Stardew Valley）的英文 mod 一键变中文：**只读你的本地文件，全部用 Python 标准库，离线可跑，改前自动备份**。
 
 给不想一个个手改 `i18n/zh.json` 的人用。适合个人自用，也可以拿来当「AI 批量翻译 + 回填」的模板。
+
+## 手动三步（不想交给 AI 时）
 
 ```
 python 一键汉化.py 准备     # 扫描所有 mod，生成待译清单和 AI 任务书
@@ -11,6 +27,12 @@ python 一键汉化.py 合并     # 回灌清单
 python 一键汉化.py 安装     # 写进各 mod 的 i18n/zh.json（自动备份 .bak）
 python 一键汉化.py 体检     # 回读校验：键数、占位符、读回一致
 ```
+
+Windows 下也可以直接双击：`1_扫描准备.bat` → `2_安装进游戏.bat` → `3_体检.bat`。
+
+命令行等价写法：`python 一键汉化.py 准备 / 安装 / 体检`，mods 目录可以显式传：`python 一键汉化.py 准备 "D:\Games\Stardew Valley\Mods"`；不传就按 Steam 常见路径自动找。
+
+图文版使用手册（在线）：https://4mj4gp70x4fpr.doubao.link/app/app_17mhggjn300
 
 ## 它能处理的三类文本
 
@@ -22,18 +44,6 @@ python 一键汉化.py 体检     # 回读校验：键数、占位符、读回�
 | GMCM 里显示内部 ID 的 NPC 名单（如 `Abigail`） | `dll_npc_name.ps1` 改 IL，读游戏官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯… |
 
 **绝不碰**：`UniqueID`、存档、别的 mod 的文件、任何 `config.json` 里的值。
-
-## 快速开始（Windows）
-
-1. 装 Python 3.10+（勾选 Add to PATH）
-2. 双击 `1_扫描准备.bat` → 生成清单与 `工作区/AI指令.md`
-3. 把 `工作区/AI指令.md` 整段交给任意 AI（它会读 `工作区/清单/*__todo.json` 填 `zh` 并存回）
-4. 双击 `2_安装进游戏.bat` → 双击 `3_体检.bat`
-5. 重启游戏
-
-命令行等价写法：`python 一键汉化.py 准备 / 安装 / 体检`，mods 目录可以显式传：`python 一键汉化.py 准备 "D:\Games\Stardew Valley\Mods"`；不传就按 Steam 常见路径自动找。
-
-图文版使用手册（在线）：https://4mj4gp70x4fpr.doubao.link/app/app_17mhggjn300
 
 ## 常用命令
 
@@ -103,4 +113,6 @@ MIT，见 [LICENSE](LICENSE)。作者署名可以自行替换成你的名字或 
 
 ### English
 
-A small, dependency-free toolkit that localizes Stardew Valley mods into Chinese. It fills `i18n/zh.json`, rewrites `manifest.json` display names, patches hard-coded `#US` strings inside mod DLLs in place, and fixes NPC lists that show internal IDs in Generic Mod Config Menu. Every write is backed up first. Python standard library only, works offline, Windows-focused. Official game text tables are **not** bundled (they belong to the game's authors); supply your own `术语表.csv` / `官方对照.csv` if you have them. Licensed MIT.
+A small, dependency-free toolkit that localizes Stardew Valley mods into Chinese. It fills `i18n/zh.json`, rewrites `manifest.json` display names, patches hard-coded `#US` strings inside mod DLLs in place, and fixes NPC lists that show internal IDs in Generic Mod Config Menu. Every write is backed up first. Python standard library only, works offline, Windows-focused.
+
+**Fastest path**: clone the repo, open any command-capable AI agent in the repo folder, paste the prompt block at the top of this README, replace `<Mods 路径>` with your Mods folder, and let it run. Official game text tables are **not** bundled (they belong to the game's authors); supply your own `术语表.csv` / `官方对照.csv` if you have them. Licensed MIT.
