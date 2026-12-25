@@ -33,6 +33,8 @@ python 一键汉化.py 体检     # 回读校验：键数、占位符、读回�
 
 命令行等价写法：`python 一键汉化.py 准备 / 安装 / 体检`，mods 目录可以显式传：`python 一键汉化.py 准备 "D:\Games\Stardew Valley\Mods"`；不传就按 Steam 常见路径自动找。
 
+图文版使用手册（在线）：https://4mj4gp70x4fpr.doubao.link/app/app_17mhggjn300
+
 ## 常用命令
 
 | 命令 | 作用 |
@@ -89,7 +91,6 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 dll文案.py          .dll 里 #US 堆的字符串原地替换
 dll_npc_name.ps1    GMCM 里 NPC 名单显示英文时改 IL，读游戏官方名
 *.bat               双击即用的三个入口
-docs/使用手册.html   图文版使用手册
 examples/           三个假 mod，可用来验证流程（python 一键汉化.py 自检 examples\Mods）
 工作区/             运行产物（清单、批次、记忆库、报告），已 gitignore
 ```
