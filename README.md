@@ -12,15 +12,15 @@
 
 ## ⚡ 一键开跑
 
-**① 拿到仓库**　`git clone https://github.com/Ashin-Wong/stardew-mod-localizer`，或右上角 **Code → Download ZIP** 解压。
-**② 在仓库目录里打开一个能执行命令的 AI**　Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行。
-**③ 粘贴下面整段**，只把 `<Mods 路径>` 换成你的 Mods 文件夹，剩下等它跑完、重启游戏即可。
+1. **拿到仓库**：`git clone https://github.com/Ashin-Wong/stardew-mod-localizer`，或右上角 **Code → Download ZIP** 解压。
+2. **在仓库目录里打开一个能执行命令的 AI**：Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行。
+3. **粘贴下面整段**，只把 `<Mods 路径>` 换成你的 Mods 文件夹，剩下等它跑完、重启游戏即可。
 
 ```text
 你是帮我把星露谷英文 mod 汉化成中文的执行代理。工具目录就是当前仓库根目录（里面有 一键汉化.py；如果当前目录没有，先执行 git clone https://github.com/Ashin-Wong/stardew-mod-localizer 再进去），Mods 目录是 "<Mods 路径>"。直接动手不要问我确认：① 在工具目录执行 python 一键汉化.py 准备 "<Mods 路径>"；② 读 工作区/AI指令.md 并严格照它执行——note 写「官方原句」的 zh 不许改、写「记忆库」的一致优先，其余 zh 为空的 entries 翻成简体中文，{{...}}、{0}、%value、$h、#$e# 等占位符和 terms 里的官方译名一个字都不许动，只改 zh 字段，UTF-8 无 BOM 存回原路径；条目多就先 python 一键汉化.py 分段，逐批处理 工作区/批次/*.json 再 合并；③ 依次跑 润色、安装、体检，体检里哪条不通过就修哪条再重跑，直到全过，然后跑 名称 并按官方译名给出中文 mod 名执行 名称安装（默认写成「中文名（English）」）；④ GMCM 配置界面里如果还有英文选项名或英文 NPC 名字，用 dll文案.py 列表/翻译 和 powershell dll_npc_name.ps1 -Action check|patch 补掉；所有自动生成的 .bak 一个都不许删；⑤ 最后汇报：动了哪些 mod、各改多少条、体检结果、哪些写死在 content.json 改不了、哪些要重启游戏才生效。禁止改 mod 里其它文件、禁止碰 UniqueID 和 config.json；如果你不能执行命令或读写本地文件，就只输出我该逐条运行的命令和待填的 json，不许假装完成。
 ```
 
-<sub>代码块右上角可一键复制 · AI 不能执行命令时会退化成把命令列给你，不会假装完成 · 规则细节全在工具自动生成的 `工作区/AI指令.md`，工具更新后不用改提示词</sub>
+<sub>代码块右上角可一键复制 · AI 不能执行命令时会退化成把命令列给你，不会假装完成 · 翻译规则全在工具自动生成的 `工作区/AI指令.md`，工具更新后无需改提示词</sub>
 
 ---
 
@@ -35,7 +35,7 @@
 | `.dll` 里 `#US` 硬编码文案 | 原地替换，长度前缀与堆布局不动 | 中文，剩余字节补空格 |
 | GMCM 里显示内部 ID 的 NPC 名单 | `dll_npc_name.ps1` 改 IL，读官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯… |
 
-**绝不碰**：`UniqueID`、存档、`config.json` 里的值、别的 mod 的文件。所有写盘前先留 `.bak`，`撤销` 可回滚。
+**绝不碰**：`UniqueID`、存档、`config.json` 里的值、别的 mod 的文件。写盘前先留 `.bak`，`撤销` 可回滚。
 
 ## 命令速查
 
@@ -87,7 +87,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 - 能改（`i18n/zh.json`）→ 纯中文
 - 不能改（`manifest.json` 的 `Name`、`.dll` 的 `#US`）→ 中文名（English）或保留原文对照
 
-原因：同一句里两种语言会把 GMCM 的按钮行撑出边框；`#US` 条目容量也不够。
+原因：同一句里两种语言会把 GMCM 的按钮行撑出边框，`#US` 条目容量也不够。
 
 </details>
 
