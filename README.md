@@ -127,6 +127,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 星露谷Mod汉化.exe 体检 "…\Stardew Valley\Mods"
 ```
 
+- 最省事：把游戏目录里的 `Mods` 文件夹直接拖到 exe 图标上，等于自动跑一遍「准备」；它会从 Mods 往上认出游戏本体在哪，认不出会提示路径填错
 - 双击不给参数会弹出用法说明；`工作区` 就生成在 exe 旁边
 - `名词核对.exe`、`dll文案.exe` 是另两个进阶工具，用法和同名 .py 一致
 - 交给 AI 跑时，把命令里的 `python 一键汉化.py` 换成 `星露谷Mod汉化.exe` 即可
