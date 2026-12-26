@@ -42,14 +42,46 @@
 
 | 命令 | 作用 |
 | --- | --- |
-| `准备 <Mods>` | 扫描 mod，生成清单 + AI 任务书 + 现状报告 |
-| `分段` / `合并` | 条目多时抃小批（默认 30 条），逐批翻完再回灌 |
+| `准备 <Mods>` | 扫描 mod，生成清单 + AI 任务书 + 现状报告（只列缺的、没翻的） |
+| `分段` / `合并` | 条目多时切成小批（默认 30 条），逐批翻完再回灌 |
 | `安装` / `体检` | 写 `zh.json` 并回读校验（键数、占位符、编码）；`--dry-run` 只校验不写盘 |
 | `名称` / `名称安装` | 收集 / 写入中文 mod 名，默认「中文名（English）」 |
 | `润色` / `纯中文` | 挑出翻译腔句子供二改 / 清掉旧的中英并排尾巴 |
 | `撤销` / `自检` | 用 `.bak` 还原 / 证明只用标准库、能否找到 Mods |
+| `只翻.py` | 只处理点名的 mod：`python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"` |
 
 > 装完之后想再查一遍漏译：跑 `python 名词核对.py "<Mods 路径>"`。它会报四类、「缺键 / 整条未翻 / 中文里夹英文 / 与官方译名不一致」，其中最后一类只是提醒（通用词如箱子/宝箱按语境取舍）；自备 `术语表.csv` 才会比对官方译名，加 `--csv 报告.csv` 存明细。
+
+<details>
+<summary><b>▶ 后面又装了新 mod：只翻新的</b></summary>
+
+`准备` 天生是「缺什么补什么」，不会重翻已经翻好的：
+
+- 判定只看 `i18n/zh.json`：**没有这个键**、或**中文和英文一模一样**，才算待译
+- 清单按 mod 单独生成（`工作区/清单/<mod>__todo.json`），翻完的 mod 不进清单，报告里标「已完整」
+- `安装` 是合并写入，只把清单里的条目并进 `zh.json`，不动其它 mod、不覆盖已有译文
+
+新装了 mod，重跑一遍就行：
+
+```
+python 一键汉化.py 准备 "<Mods>"      # 只列新的 / 漏的
+python 一键汉化.py 安装 "<Mods>"
+python 一键汉化.py 体检 "<Mods>"
+```
+
+只想动其中几个（比如刚装的这两个）：
+
+```
+python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"
+python 只翻.py 安装 "<Mods>" --only "Automate,NPC Map"
+python 只翻.py 名称 "<Mods>" --only "Automate"
+```
+
+`--only` 认 mod 名或文件夹名的任意片段，逗号分隔，没点名的 mod 一个都不碰。`只翻.py` 是一层薄壳，主脚本自带的 `--only` 会被它直接透传，旧版主脚本则把扫描范围收窄，两种都能用。带筛选时现状报告另存为 `汉化现状_筛选.csv`，不会盖掉全量那份。
+
+另外两种情况：老 mod 更新版本只会补新增的键，旧译文保留；名字已经是「中文（English）」的会被 `名称` 跳过（`--force` 才重列，不建议）。
+
+</details>
 
 <details>
 <summary><b>▶ 不想交给 AI：自己一步步跑</b></summary>
@@ -118,6 +150,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 ```
 AI任务书.md         给 AI 执行代理看的完整流程（一句话就能开跑的关键）
 一键汉化.py          命令行主入口（准备/安装/体检/名称…）
+只翻.py             只处理点名的 mod（--only），其余一律不动
 汉化流水线.py        内核：扫描、抽取、写入、校验、双语规则
 名词核对.py          装完再跑一遍：查缺键、未翻、与官方译名不一致
 dll文案.py          .dll 里 #US 堆字符串的原地替换
@@ -145,6 +178,6 @@ A dependency-free toolkit that localizes Stardew Valley mods into Chinese: fills
 我的 mod 文件夹路径是：<your Mods folder>
 ```
 
-The agent reads [AI任务书.md](AI任务书.md) and does the rest. `名词核对.py` re-checks an already-localized Mods folder for missing keys, untranslated values and official-term mismatches. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
+The agent reads [AI任务书.md](AI任务书.md) and does the rest. `名词核对.py` re-checks an already-localized Mods folder for missing keys, untranslated values and official-term mismatches. Runs are incremental: only missing or still-English keys are listed, existing translations are never overwritten, and `--only "name-fragment"` (via 只翻.py) limits a run to specific mods. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
 
 </details>
