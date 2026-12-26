@@ -22,7 +22,7 @@
 - 流程、翻译规则、校验标准、dll 进阶全在 [**AI任务书.md**](AI任务书.md)，AI 会自己读，你不需要再看。
 - 本地还没有仓库没关系，任务书里会让它先 `git clone`；若它打不开 GitHub 页面，给它 raw 地址：`https://raw.githubusercontent.com/Ashin-Wong/stardew-mod-localizer/main/AI任务书.md`
 - 只能聊天、不能执行命令的 AI，会退化成把命令逐条列给你，不会假装完成。
-- 电脑上没有 Python：用 [Releases](https://github.com/Ashin-Wong/stardew-mod-localizer/releases) 里的免安装 exe，同样不用装任何环境。
+- 电脑上没有 Python：用 [**v1.0.0 免安装 exe**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases/tag/v1.0.0)（`stardew-mod-localizer-portable-exe-v1.0.0.zip`，解压即用），同样不用装任何环境。
 
 ---
 
@@ -118,7 +118,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 <details>
 <summary><b>▶ 不想装 Python：用打包好的 exe</b></summary>
 
-[**Releases**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases) 里下载 `星露谷Mod汉化-免安装版.zip`，解压得到三个单文件 exe，电脑上不需要装 Python：
+[**Releases → v1.0.0**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases/tag/v1.0.0) 里下载 `stardew-mod-localizer-portable-exe-v1.0.0.zip`（21 MB），解压得到三个单文件 exe，电脑上不需要装 Python：
 
 ```
 星露谷Mod汉化.exe 自检
