@@ -670,6 +670,7 @@ def cmd_install(args):
             except Exception:  # noqa: BLE001
                 merged = {}
         bak = zp + ".bak"
+        had_zh = os.path.isfile(zp)   # 记住原来有没有，撤销时才知道该删还是该还原
         if os.path.isfile(zp):
             shutil.copy2(zp, bak) if not os.path.isfile(bak) else None
         merged.update({k: v for k, v in got.items() if k in default})
@@ -679,7 +680,8 @@ def cmd_install(args):
         assert back == ordered
         out(f"   → 已写入 {os.path.basename(zp)}（{len(ordered)} 键，读回一致"
             f"{'，备份 ' + os.path.basename(bak) if os.path.isfile(bak) else '，新建文件（原来没有 zh，无需备份）'}）")
-        logs.append([time.strftime("%Y-%m-%d %H:%M:%S"), name, "写入", rel_to(zp, mods_root),
+        logs.append([time.strftime("%Y-%m-%d %H:%M:%S"), name, "写入" if had_zh else "新建",
+                     rel_to(zp, mods_root),
                      os.path.basename(bak) if os.path.isfile(bak) else ""])
         done += 1
 
@@ -724,37 +726,50 @@ def cmd_undo(args):
     mods_root = ask_mods(args.mods)
     if not os.path.isfile(LOG_CSV):
         sys.exit("没有安装记录，没东西可撤。")
-    restored, missing, skipped = 0, 0, 0
+    restored, missing, skipped, removed = 0, 0, 0, 0
     seen = set()  # 同一个文件被装过好几次，只还原一次
-    with open(LOG_CSV, encoding="utf-8-sig", newline="") as f:
-        for row in csv.DictReader(f):
-            if row.get("动作") not in ("写入", "改名"):
-                continue
-            zp = resolve_logged(row["文件"], mods_root)
-            key = os.path.normcase(os.path.abspath(zp))
-            if key in seen:
-                continue
-            seen.add(key)
-            # 只撤当前 Mods 目录下的东西，别误伤别的路径（例如记录里残留的其他环境）
-            if os.path.normcase(os.path.abspath(zp)).find(
-                    os.path.normcase(os.path.abspath(mods_root))) != 0:
-                skipped += 1
-                continue
-            bak = zp + ".bak"
-            if os.path.isfile(bak):
-                shutil.copy2(bak, zp)
-                restored += 1
-                label = os.path.basename(os.path.dirname(zp))
-                if os.path.basename(zp) == "zh.json":
-                    label = os.path.basename(os.path.dirname(os.path.dirname(zp)))
-                out(f"已还原 {label}{'（名称）' if row.get('动作') == '改名' else ''}")
-            elif os.path.isfile(zp):
-                # 文件在、备份丢了：真丢备份，值得提示
-                missing += 1
-            else:
-                # 文件本身也不在这个 Mods 下，就当不是这份环境的记录，静默跳过
-                skipped += 1
-    out(f"\n还原 {restored} 个，缺备份 {missing} 个" + (f"，跳过 {skipped} 个不在当前 Mods 的记录" if skipped else "") + "。")
+    rows = list(csv.DictReader(open(LOG_CSV, encoding="utf-8-sig", newline="")))
+    # 只要这个文件曾经由「新建」产生过，撤销时就该把它删掉，而不是还原成我们写的那一版
+    created = {os.path.normcase(os.path.abspath(resolve_logged(r["文件"], mods_root)))
+               for r in rows if r.get("动作") == "新建"}
+    for row in rows:
+        if row.get("动作") not in ("写入", "新建", "改名"):
+            continue
+        zp = resolve_logged(row["文件"], mods_root)
+        key = os.path.normcase(os.path.abspath(zp))
+        if key in seen:
+            continue
+        seen.add(key)
+        # 只撤当前 Mods 目录下的东西，别误伤别的路径（例如记录里残留的其他环境）
+        if os.path.normcase(os.path.abspath(zp)).find(
+                os.path.normcase(os.path.abspath(mods_root))) != 0:
+            skipped += 1
+            continue
+        label = os.path.basename(os.path.dirname(zp))
+        if os.path.basename(zp) == "zh.json":
+            label = os.path.basename(os.path.dirname(os.path.dirname(zp)))
+        if key in created and row.get("动作") != "改名":
+            # 安装时这个文件本来不存在：撤销 = 删掉它（连同我们留下的 .bak）
+            if os.path.isfile(zp):
+                os.remove(zp)
+                removed += 1
+                out(f"已删除 {label}（安装时新建的 zh.json，原本没有）")
+            if os.path.isfile(zp + ".bak"):
+                os.remove(zp + ".bak")
+            continue
+        bak = zp + ".bak"
+        if os.path.isfile(bak):
+            shutil.copy2(bak, zp)
+            restored += 1
+            out(f"已还原 {label}{'（名称）' if row.get('动作') == '改名' else ''}")
+        elif os.path.isfile(zp):
+            # 文件在、备份丢了：真丢备份，值得提示
+            missing += 1
+        else:
+            # 文件本身也不在这个 Mods 下，就当不是这份环境的记录，静默跳过
+            skipped += 1
+    out(f"\n还原 {restored} 个，删除 {removed} 个新建文件，缺备份 {missing} 个"
+        + (f"，跳过 {skipped} 个不在当前 Mods 的记录" if skipped else "") + "。")
     return 0
 
 
@@ -1232,6 +1247,8 @@ def cmd_names_install(args):
     out("")
     out("=" * 62)
     out(f"改名完成：{done} 个，跳过 {bad} 个。重开游戏，配置菜单里就是中文名了。")
+    if not done and not bad and payload.get("entries"):
+        out("注意：名称清单里的 zh 还是空的，先让 AI 填好再跑一次 名称安装。")
     if done:
         out("想还原： python 一键汉化.py 撤销")
     out("=" * 62)
