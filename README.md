@@ -47,7 +47,7 @@
 | `分段` / `合并` | 条目多时切成小批（默认 30 条），逐批翻完再回灌 |
 | `安装` / `体检` | 写 `zh.json` 并回读校验（键数、占位符、编码）；`--dry-run` 只校验不写盘 |
 | `名称` / `名称安装` | 收集 / 写入中文 mod 名，默认「中文名（English）」 |
-| `润色` / `纯中文` | 挑出翻译腔句子供二改 / 清掉旧的中英并排尾巴 |
+| `润色` / `纯中文` / `双语` | 挑出翻译腔句子供二改 / 清成纯中文 / 补回「中文 / English」并排 |
 | `撤销` / `自检` | 用 `.bak` 还原 / 证明只用标准库、能否找到 Mods |
 | `只翻.py` | 只处理点名的 mod：`python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"` |
 
@@ -112,6 +112,8 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 ```
 
 `#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。另外写对照表时，**译文末尾不要带空格**（工具回读断言会把它判为长度不对），想要冒号就用全角「：」。
+
+`dll_npc_name.ps1` 不需要联网、不需要装任何库：它直接用游戏自带的 `smapi-internal\Mono.Cecil.dll`，`check` 只看不改、`patch` 自动留 `.bak`、`restore` 原样还原；对已经打过补丁的 dll 再跑 `patch` 会提示「已经是中文版」并且一个字节都不动。
 
 </details>
 

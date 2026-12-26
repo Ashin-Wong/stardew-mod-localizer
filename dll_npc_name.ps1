@@ -1,4 +1,4 @@
-<#
+﻿<#
   星露谷 Mod 汉化工具 · NPC 名单改中文
   ------------------------------------------------------------------
   作用：GMCM 里 NPC 选项显示的是内部 ID（Abigail、Alex…）时，把「显示名」
@@ -133,18 +133,25 @@ function Get-TooltipTarget {
 }
 
 # ---------------------------------------------------------------- 主体
+function Stop-Friendly([string] $msg) {
+    Write-Host ""
+    Write-Host "-- $msg" -ForegroundColor Yellow
+    Write-Host "-- 什么都没改，退出。" -ForegroundColor Yellow
+    exit 2
+}
+
 $game = Find-GameDir -Given $GameDir
 $cecil = Find-Cecil -Root $game
 if (-not $cecil) {
-    throw "找不到 Mono.Cecil.dll。请用 -GameDir 指定星露谷根目录（其下应有 smapi-internal\Mono.Cecil.dll）。"
+    Stop-Friendly "找不到 Mono.Cecil.dll。请用 -GameDir 指定星露谷根目录（其下应有 smapi-internal\Mono.Cecil.dll）。"
 }
 if (-not $Dll) {
     $Dll = Find-NpcDll -Root $game
     if (-not $Dll) {
-        throw "没指定 -Dll，也没在游戏目录下找到 NPCMapLocations.dll。请用 -Dll 指定目标 dll。"
+        Stop-Friendly "没指定 -Dll，也没在游戏目录下找到 NPCMapLocations.dll。请用 -Dll 指定目标 dll。"
     }
 }
-if (-not (Test-Path -LiteralPath $Dll)) { throw "目标 dll 不存在：$Dll" }
+if (-not (Test-Path -LiteralPath $Dll)) { Stop-Friendly "目标 dll 不存在：$Dll" }
 $Dll = (Resolve-Path -LiteralPath $Dll).Path
 $bak = "$Dll.bak"
 
@@ -157,6 +164,14 @@ function Open-Module {
     return [Mono.Cecil.ModuleDefinition]::ReadModule($ms)
 }
 
+function Test-AlreadyPatched($method) {
+    # 打过补丁的 getter 里会出现 ldstr "Strings\NPCNames:"，据此判断，避免重复写盘报"已改"
+    foreach ($ins in $method.Body.Instructions) {
+        if ($ins.OpCode.Name -eq 'ldstr' -and $ins.Operand -and ("$($ins.Operand)" -like '*NPCNames*')) { return $true }
+    }
+    return $false
+}
+
 function Do-Check {
     $m = Open-Module
     $targets = Get-PatchTarget -Module $m
@@ -167,6 +182,14 @@ function Do-Check {
     }
     "-- 文件：$Dll"
     "-- 类型数：$(@($m.GetTypes()).Count)　方法数：$((@($m.GetTypes()) | ForEach-Object { @($_.Methods).Count } | Measure-Object -Sum).Sum)"
+    $patched = @($targets | Where-Object { Test-AlreadyPatched $_.Method }).Count
+    if ($patched -eq @($targets).Count) {
+        "-- 结论：已经是中文版（打过补丁），不用再打。"
+    } elseif ($patched -gt 0) {
+        "-- 结论：部分已打过（$patched/@($targets).Count），可以再跑 patch 补齐。"
+    } else {
+        "-- 结论：还是英文版，可以 patch。"
+    }
     foreach ($tg in $targets) {
         "-- 目标：$($tg.Type.FullName)::$($tg.Method.Name)　体积 $($tg.Method.Body.CodeSize) B"
         $tg.Method.Body.Instructions | ForEach-Object {
@@ -183,13 +206,19 @@ function Do-Check {
 }
 
 function Do-Patch {
+    $m = Open-Module
+    $targets = Get-PatchTarget -Module $m
+    if (-not $targets) { $m.Dispose(); Stop-Friendly "没找到可改的显示名 getter，放弃（未写入）。" }
+    $targets = @($targets | Where-Object { -not (Test-AlreadyPatched $_.Method) })
+    if ($targets.Count -eq 0) {
+        $m.Dispose()
+        Write-Host "-- 这个 dll 已经是中文版（全部打过补丁），这次一个字节都没改。" -ForegroundColor Green
+        exit 0
+    }
     if (-not (Test-Path -LiteralPath $bak)) {
         Copy-Item -LiteralPath $Dll -Destination $bak
         "已备份：$bak"
     }
-    $m = Open-Module
-    $targets = Get-PatchTarget -Module $m
-    if (-not $targets) { $m.Dispose(); throw "没找到可改的显示名 getter，放弃（未写入）。" }
 
     # ---- 取/造需要的引用：Game1.content、LoadStringReturnNullIfNotFound、String.Concat
     $stringT = $m.TypeSystem.String
@@ -200,7 +229,7 @@ function Do-Patch {
     if (-not $game1T) {
         $asmRef = $null
         foreach ($a in $m.AssemblyReferences) { if ($a.Name -eq 'Stardew Valley') { $asmRef = $a; break } }
-        if (-not $asmRef) { $m.Dispose(); throw "找不到对 Stardew Valley 程序集的引用，放弃（未写入）。" }
+        if (-not $asmRef) { $m.Dispose(); Stop-Friendly "找不到对 Stardew Valley 程序集的引用，放弃（未写入）。" }
         $game1T = New-Object Mono.Cecil.TypeReference('StardewValley', 'Game1', $asmRef)
     }
     $lcmT = New-Object Mono.Cecil.TypeReference('StardewValley', 'LocalizedContentManager', $m, $game1T.Scope)

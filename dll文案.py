@@ -109,6 +109,8 @@ def printable(t):
 
 # ---------------------------------------------------------------- 子命令
 def cmd_list(path, kw=None):
+    if not os.path.isfile(path):
+        sys.exit(f"找不到这个 dll：{path}\n（路径要指到 .dll 本身，例如 \"…\\Mods\\某mod\\SomeMod.dll\"）")
     raw = open(path, "rb").read()
     us_off, us_size = locate_us(raw)
     us = raw[us_off:us_off + us_size]
@@ -127,6 +129,10 @@ def cmd_list(path, kw=None):
 
 
 def cmd_patch(path, map_path, dry=False):
+    if not os.path.isfile(path):
+        sys.exit(f"找不到这个 dll：{path}")
+    if not os.path.isfile(map_path):
+        sys.exit(f"找不到对照表：{map_path}")
     mp = json.load(open(map_path, encoding="utf-8-sig"))
     if not isinstance(mp, dict) or not mp:
         raise SystemExit("对照表必须是非空 JSON 对象：{\"原文\": \"译文\"}")

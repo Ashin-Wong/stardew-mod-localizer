@@ -194,8 +194,15 @@ def only_filter(mods, only):
     return keep
 
 
-def ask_mods(given):
+def ask_mods(given, follow_list=True):
     path = given or guess_mods()
+    # 没带路径时别死认 Steam 默认路径：准备过的那套 Mods 才是有清单的那套
+    if not given and follow_list and path and os.path.isdir(path) and not has_list_files(path):
+        others = [p for _, p in other_list_dirs()]
+        others = [p for p in dict.fromkeys(others) if os.path.isdir(p)]
+        if len(others) == 1:
+            out(f"没传路径，沿用上次那套 Mods：{others[0]}")
+            path = others[0]
     if not (path and os.path.isdir(path)):
         out("没找到 Mods 文件夹。请把 Mods 文件夹拖到这个窗口里，然后回车：")
         try:
@@ -212,11 +219,26 @@ def ask_mods(given):
     return path
 
 
+def list_key(mods_root):
+    return hashlib.md5(os.path.normcase(os.path.abspath(mods_root)).encode("utf-8")).hexdigest()[:8]
+
+
+def list_dir_of(mods_root):
+    return os.path.join(WORKSPACE, "清单", list_key(mods_root))
+
+
+def has_list_files(mods_root):
+    d = list_dir_of(mods_root)
+    if not os.path.isdir(d):
+        return False
+    return any(f.endswith(("__todo.json", "__zh.json")) for f in os.listdir(d))
+
+
 def scope_workspace(mods_root):
     """清单/名称/翻译包按 Mods 目录分开存，换一套 Mods 不会互相覆盖。
     目录名用路径的短哈希，不落任何真实路径（方便公开分享）。"""
     global LIST_DIR, NAME_DIR, PACKAGE_DIR, BATCH_DIR
-    key = hashlib.md5(os.path.normcase(os.path.abspath(mods_root)).encode("utf-8")).hexdigest()[:8]
+    key = list_key(mods_root)
     LIST_DIR = os.path.join(WORKSPACE, "清单", key)
     NAME_DIR = os.path.join(WORKSPACE, "名称", key)
     PACKAGE_DIR = os.path.join(WORKSPACE, "翻译包", key)
@@ -325,7 +347,7 @@ def save_memory(pairs):
 # ---------------------------------------------------------------- 准备
 def cmd_prepare(args):
     core = load_core()
-    mods_root = ask_mods(args.mods)
+    mods_root = ask_mods(args.mods, follow_list=False)
     gloss = core.load_glossary(args.glossary)
     mods = core.find_mods(mods_root)
     if not mods:
@@ -613,7 +635,7 @@ def cmd_install(args):
             continue
 
         for k, v in got.items():
-            if k in default and v and v != str(default[k]).strip():
+            if k in default and v and v != str(default[k]).strip() and not args.dry_run:
                 all_pairs[str(default[k])] = (v, name)
 
         i18n_dir = os.path.join(path, "i18n")
@@ -655,7 +677,8 @@ def cmd_install(args):
         core.dump_json(zp, ordered)
         back = core.load_json(zp)
         assert back == ordered
-        out(f"   → 已写入 {os.path.basename(zp)}（{len(ordered)} 键，读回一致，备份 {os.path.basename(bak)}）")
+        out(f"   → 已写入 {os.path.basename(zp)}（{len(ordered)} 键，读回一致"
+            f"{'，备份 ' + os.path.basename(bak) if os.path.isfile(bak) else '，新建文件（原来没有 zh，无需备份）'}）")
         logs.append([time.strftime("%Y-%m-%d %H:%M:%S"), name, "写入", rel_to(zp, mods_root),
                      os.path.basename(bak) if os.path.isfile(bak) else ""])
         done += 1
@@ -702,11 +725,16 @@ def cmd_undo(args):
     if not os.path.isfile(LOG_CSV):
         sys.exit("没有安装记录，没东西可撤。")
     restored, missing, skipped = 0, 0, 0
+    seen = set()  # 同一个文件被装过好几次，只还原一次
     with open(LOG_CSV, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             if row.get("动作") not in ("写入", "改名"):
                 continue
             zp = resolve_logged(row["文件"], mods_root)
+            key = os.path.normcase(os.path.abspath(zp))
+            if key in seen:
+                continue
+            seen.add(key)
             # 只撤当前 Mods 目录下的东西，别误伤别的路径（例如记录里残留的其他环境）
             if os.path.normcase(os.path.abspath(zp)).find(
                     os.path.normcase(os.path.abspath(mods_root))) != 0:
@@ -1134,7 +1162,7 @@ def cmd_names(args):
     out("")
     out("让 AI 把每个 zh 写成中文名（不超过 20 字、不要换行、别带引号），存回原文件，然后：")
     out("  python 一键汉化.py 名称安装")
-    out("（想保留原名好搜索： python 一键汉化.py 名称安装 --keep-en，写成「中文名（English）」）")
+    out("（默认就是「中文名（English）」，好搜索也好认；想要纯中文： 名称安装 --mono）")
     return 0
 
 
@@ -1305,11 +1333,11 @@ def main():
     ap.add_argument("--batch", type=int, default=BATCH_SIZE, help=f"分段时每批条数（默认 {BATCH_SIZE}）")
     ap.add_argument("--force", action="store_true", help="名称：连已经是中文的也列出来重取")
     ap.add_argument("--only", default="", help="只处理 mod 名或文件夹名含该片段的 mod（逗号分隔多个），准备/安装/名称 都认")
-    ap.add_argument("--keep-en", action="store_true", help="（已默认开启）名称写成「中文名（English）」")
+    ap.add_argument("--keep-en", action="store_true", help="（已是默认）mod 名写成「中文名（English）」")
     ap.add_argument("--bilingual", default=None,
                     choices=["auto", "all", "slash", "paren", "newline", "mono"],
                     help="i18n 文本要不要带英文：默认 mono（纯中文）；auto/all/slash/paren/newline 才带英文")
-    ap.add_argument("--mono", action="store_true", help="只写中文（默认就是），名称也写纯中文")
+    ap.add_argument("--mono", action="store_true", help="mod 名只写中文、不带英文（默认是「中文名（English）」）")
     args = ap.parse_args()
     if args.mono and not args.bilingual:
         args.bilingual = "mono"
@@ -1320,6 +1348,8 @@ def main():
             "clean": "纯中文", "bilingual": "双语"}.get(args.step, args.step)
     if step == "纯中文" and not args.bilingual:
         args.bilingual = "mono"
+    if step == "双语" and not args.bilingual:
+        args.bilingual = "slash"  # 「中文 / English」并排，和命令名对得上
     return {"准备": cmd_prepare, "安装": cmd_install, "撤销": cmd_undo, "体检": cmd_check,
             "自检": cmd_selfcheck, "分段": cmd_split, "合并": cmd_merge,
             "润色": cmd_polish, "名称": cmd_names, "名称安装": cmd_names_install,
