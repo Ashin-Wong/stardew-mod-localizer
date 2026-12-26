@@ -1,0 +1,18 @@
+{
+  "Enable Mod": "启用模组",
+  "Turn the mod on or off": "打开或关闭这个模组",
+  "Action Button Toggle AutoHook": "按键切换自动上钩",
+  "Toggle AutoHook enchantment using Action button (right-click on PC, X on PS, A on Xbox)": "用动作键切换自动上钩（电脑右键，PS 按 X，Xbox 按 A）",
+  "Auto Hook": "自动上钩",
+  "Applies AutoHook enchantment when rod is cast": "抛竿时自动附上自动上钩效果",
+  "Remove Auto Hook": "移除自动上钩",
+  "Removes AutoHook enchantment when rod is cast": "抛竿时移除自动上钩效果",
+  "Ignore Treasure Chests": "忽略宝箱",
+  "Ignores treasure chests when fishing": "钓鱼时不理会宝箱",
+  "Minimum Catches Required": "最少钓几条才跳过",
+  "Minimum number of catches required to skip the fishing minigame": "同一种鱼钓够这么多条后，就不再弹钓鱼小游戏",
+  "Perfect Catch Chance": "完美钓鱼概率",
+  "Chance of a perfect catch. 100 = 100%. Perfect raises quality, i.e. silver -> gold": "完美钓鱼出现的概率，100 就是 100%。完美会提一档品质，比如银星变金星",
+  "Enable \"Perfect!\" message": "显示“完美！”提示",
+  "Display a message in the bottom left of the screen a perfect catch occurs": "完美钓鱼时，在屏幕左下角弹一句提示"
+}
