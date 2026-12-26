@@ -163,6 +163,34 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 </details>
 
 <details>
+<summary><b>▶ 翻好了又变回英文？先分清是哪种</b></summary>
+
+两类东西的寿命不一样：
+
+| 改的东西 | mod 更新 / 重装后 | 怎么补回来 |
+| --- | --- | --- |
+| `i18n\zh.json` 译文、`manifest.json` 的名字 | 被作者的新文件整个覆盖 | 重跑 `准备` + `安装`，缺什么补什么 |
+| `.dll` 补丁（`dll文案.py`、`dll_npc_name.ps1`） | dll 被换成原版，补丁和 `.bak` 一起没了 | **不会自动回来**，得重新打一次 |
+
+判断这个 mod 是不是被覆盖过，看三处：
+
+1. dll 的修改时间是不是回到了作者发布那天（例如 `2024/4/28`、`2024/11/5`）
+2. 同目录的 `xxx.dll.bak` 还在不在——补丁留下的备份也一起消失，基本可以确定整个文件夹被原样覆盖过
+3. `python dll文案.py 列表 <某个.dll>`，看列出来的还是不是中文
+
+处理顺序：
+
+```
+python 一键汉化.py 体检 "<Mods>"     # 译文层面有问题它会直接点名
+python 名词核对.py "<Mods>"          # 再扫一遍缺键、整条没翻
+（dll 那部分按 AI任务书 第 6 节重打，需要你先点头）
+```
+
+`dll文案.py 翻译` 用的那份 `对照表.json` 别删，mod 更新后拿它重跑一次就行，不用重新翻。
+
+</details>
+
+<details>
 <summary><b>▶ 「带不带英文」怎么判</b></summary>
 
 只看一件事：这个位置能不能直接改语言文件。
