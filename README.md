@@ -12,10 +12,11 @@
 
 ## ⚡ 一句话开跑
 
-把你的 Mods 路径填进下面这句，整段发给任意能执行命令的 AI（Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行）：
+把下面两句里第二行的尖括号换成你的 Mods 路径，整段发给任意能执行命令的 AI（Claude Code、Codex、Cursor、豆包电脑版、TRAE、ChatGPT 桌面版都行）：
 
 ```text
-请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。我的 mod 文件夹路径是：<粘贴你的 Mods 完整路径>
+请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。
+我的 mod 文件夹路径是：<粘贴你的 Mods 完整路径>
 ```
 
 - 流程、翻译规则、校验标准、dll 进阶全在 [**AI任务书.md**](AI任务书.md)，AI 会自己读，你不需要再看。
@@ -134,6 +135,13 @@ MIT，见 [LICENSE](LICENSE)。作者署名可自行替换成你的名字或 Git
 
 A dependency-free toolkit that localizes Stardew Valley mods into Chinese: fills `i18n/zh.json`, rewrites `manifest.json` display names, patches hard-coded `#US` strings inside mod DLLs in place, and fixes NPC lists showing internal IDs in Generic Mod Config Menu. Every write is backed up first. Python standard library only, offline-ready, Windows-focused.
 
-**One-liner**: send any command-capable AI agent: *“请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。我的 mod 文件夹路径是：<你的 Mods>`* — the agent reads [AI任务书.md](AI任务书.md) and does the rest. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
+**One-liner** (two lines, just fill the second):
+
+```text
+请帮我根据 GitHub 项目：https://github.com/Ashin-Wong/stardew-mod-localizer 的 AI任务书.md 执行翻译。
+我的 mod 文件夹路径是：<your Mods folder>
+```
+
+The agent reads [AI任务书.md](AI任务书.md) and does the rest. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
 
 </details>
