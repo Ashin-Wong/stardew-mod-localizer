@@ -198,7 +198,11 @@ def ask_mods(given):
     path = given or guess_mods()
     if not (path and os.path.isdir(path)):
         out("没找到 Mods 文件夹。请把 Mods 文件夹拖到这个窗口里，然后回车：")
-        raw = input("> ").strip().strip('"').strip("'")
+        try:
+            raw = input("> ").strip().strip('"').strip("'")
+        except EOFError:  # 非交互环境（AI/脚本调用）：别甩 traceback
+            sys.exit("没读到路径就退出了（当前不是手动输入的环境）。"
+                     f"请把路径写在命令后面，例如：{PROG} 准备 \"D:\\Steam\\steamapps\\common\\Stardew Valley\\Mods\"")
         if not raw:
             sys.exit("没输入路径，退出。")
         if not os.path.isdir(raw):
@@ -219,6 +223,42 @@ def scope_workspace(mods_root):
     BATCH_DIR = os.path.join(WORKSPACE, "批次", key)
     for d in (LIST_DIR, NAME_DIR):
         os.makedirs(d, exist_ok=True)
+
+
+def other_list_dirs():
+    """别的 Mods 目录留下的清单，返回 [(清单目录, 那个 Mods 路径)]，方便提示用户带对路径。"""
+    out_list = []
+    root = os.path.join(WORKSPACE, "清单")
+    if not os.path.isdir(root):
+        return out_list
+    for key in sorted(os.listdir(root)):
+        d = os.path.join(root, key)
+        if not os.path.isdir(d) or os.path.normcase(d) == os.path.normcase(LIST_DIR):
+            continue
+        for fn in os.listdir(d):
+            if not fn.endswith(("__todo.json", "__zh.json")):
+                continue
+            try:
+                meta = json.load(open(os.path.join(d, fn), encoding="utf-8")).get("meta", {})
+            except Exception:  # noqa: BLE001
+                continue
+            if meta.get("dir"):
+                out_list.append((d, mods_root_of(meta["dir"])))
+                break
+    return out_list
+
+
+def mods_root_of(path):
+    """清单里记的是 mod 目录，提示用户时得还原成 Mods 根目录。"""
+    cur = path
+    for _ in range(4):
+        if os.path.basename(cur.rstrip("\\/")).lower() == "mods":
+            return cur
+        parent = os.path.dirname(cur.rstrip("\\/"))
+        if not parent or parent == cur:
+            break
+        cur = parent
+    return path
 
 
 # ---------------------------------------------------------------- 第 1 步：官方中文库
@@ -313,11 +353,21 @@ def cmd_prepare(args):
     mem = load_memory()
     par = load_parallel()
     mem_hit = par_hit = 0
+    broken = []
     for path, man in mods:
         info = core.classify(path, man)
         i, cp = info["i18n"], info["cp"]
         name = info["name"]
         base = safe(name)
+        # 读不动的文件别装没事：静默跳过会让新用户以为「已经全中文了」
+        if man.get("_error"):
+            broken.append((name, f"manifest.json 读不动（{man['_error']}）"))
+        dp = os.path.join(path, "i18n", "default.json")
+        if i["has_i18n"] and os.path.isfile(dp):
+            try:
+                core.load_json(dp)
+            except Exception as exc:  # noqa: BLE001
+                broken.append((name, f"i18n/default.json 不是合法 JSON（{exc}）"))
         rows.append([name, os.path.basename(path), info["uid"], info["version"], info["kind"],
                      i["default_keys"], i["zh_keys"], info["need"],
                      cp["i18n_tokens"], len(cp["inline"]), info["action"]])
@@ -388,13 +438,24 @@ def cmd_prepare(args):
         out("  另有 %d 个内容包把文本写死在 content.json 里，本工具不自动改：" % len(need_pkg))
         for n, c in need_pkg[:4]:
             out(f"    · {n}（{c} 条）")
+    if broken:
+        merged = {}
+        for n, why in broken:
+            merged.setdefault(n, []).append(why)
+        out("  有 %d 个 mod 的文件读不动，这次不碰它们：" % len(merged))
+        for n, whys in list(merged.items())[:4]:
+            out(f"    · {n} — " + "；".join(whys))
+        out("    （多半是被别的工具改坏了或者存成了 GBK；先在游戏里看还是英文，就把那个 JSON 修回 UTF-8 再跑）")
     out("=" * 62)
     out(f"清单目录：{LIST_DIR}")
     out(f"现状报告：{csv_path}")
     out(f"AI 任务书：{AI_DOC}")
     if todo_total == 0:
         out("")
-        out("没有要翻的东西：该有中文的 mod 都已经齐了。想检查质量就运行： python 一键汉化.py 体检")
+        if broken:
+            out("能读的 mod 都没啥要翻的了；上面那几个读不动的先修一下再看。")
+        else:
+            out("没有要翻的东西：该有中文的 mod 都已经齐了。想检查质量就运行： python 一键汉化.py 体检")
         return 0
     out("")
     if todo_total > BATCH_SIZE:
@@ -503,6 +564,11 @@ def cmd_install(args):
         files = [f for f in os.listdir(LIST_DIR) if f.endswith(("__todo.json", "__zh.json"))]
     if not files:
         hint = "（--only 指定的 mod 可能都已经翻完了）" if only_parts(getattr(args, "only", "")) else ""
+        others = other_list_dirs()
+        if others:
+            sys.exit(f"{LIST_DIR} 里没有清单文件，先运行 准备。{hint}\n"
+                     f"  这台机器上别的 Mods 留有清单：{others[0][1]}\n"
+                     f"  刚才若是那个目录，把路径带上再跑一次：{PROG} 安装 \"{others[0][1]}\"")
         sys.exit(f"{LIST_DIR} 里没有清单文件，先运行 准备。{hint}")
 
     logs, done, skipped = [], 0, 0
