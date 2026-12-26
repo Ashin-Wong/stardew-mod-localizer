@@ -20,10 +20,7 @@
 我的 mod 文件夹路径是：<粘贴你的 Mods 完整路径>
 ```
 
-- 流程、翻译规则、校验标准、dll 进阶全在 [**AI任务书.md**](AI任务书.md)，AI 会自己读，你不需要再看。
-- 本地还没有仓库没关系，任务书里会让它先 `git clone`；若它打不开 GitHub 页面，给它 raw 地址：`https://raw.githubusercontent.com/Ashin-Wong/stardew-mod-localizer/main/AI任务书.md`
-- 只能聊天、不能执行命令的 AI，会退化成把命令逐条列给你，不会假装完成。
-- 电脑上没有 Python：用 [**免安装 exe（最新版）**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases/latest)，下载名字带 `portable-exe` 的 zip，解压即用，同样不用装任何环境。
+翻译总有够不到的地方（某些游戏的界面文字写死在 dll 里，工具扫不到）。跑完发现还有英文，截图发回给 AI，让它按截图定位继续补。
 
 ---
 
