@@ -20,6 +20,27 @@ import os
 import re
 import sys
 
+
+def _init_console():
+    """Windows 控制台默认 GBK 代码页，输出中文/符号会乱码或抛 UnicodeEncodeError。
+    打包成 exe、或输出被 AI/脚本接管（管道重定向）时尤其明显：先把输出切到 UTF-8。"""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+            ctypes.windll.kernel32.SetConsoleCP(65001)
+        except Exception:
+            pass
+    for _name in ("stdout", "stderr"):
+        _s = getattr(sys, _name, None)
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+_init_console()
+
 CJK = re.compile(r"[\u4e00-\u9fff]")
 PH = re.compile(r"\{\{?[^}]*\}?\}|%[a-zA-Z]|\$[a-z]|#\$[eb]#|@")
 TOKEN = re.compile(r"[A-Za-z][A-Za-z'’ .]{1,40}")
