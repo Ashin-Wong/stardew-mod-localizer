@@ -74,6 +74,7 @@ python 一键汉化.py 体检
 | `润色` / `纯中文` / `双语` | 挑出翻译腔句子供二改 / 清成纯中文 / 补回「中文 / English」并排 |
 | `撤销` / `自检` | 用 `.bak` 还原 / 证明只用标准库、能否找到 Mods |
 | `只翻.py` | 只处理点名的 mod：`python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"` |
+| `dll补丁.py` | 按 `dll补丁配置.json` 自动重打已登记的 dll 补丁，幂等（已打过的跳过） |
 
 装完之后想再查一遍漏译：`python 名词核对.py "<Mods 路径>"`。它报四类「缺键 / 整条未翻 / 中文里夹英文 / 与官方译名不一致」，最后一类只是提醒（通用词如箱子、宝箱按语境取舍）；自备 `术语表.csv` 才会比对官方译名，加 `--csv 报告.csv` 存明细。
 
@@ -123,7 +124,7 @@ python 只翻.py 名称 "<Mods>" --only "Automate"
 ```
 python 一键汉化.py 体检 "<Mods>"     # 译文层面有问题它会直接点名
 python 名词核对.py "<Mods>"          # 再扫一遍缺键、整条没翻
-（dll 那部分按 AI任务书 第 6 节重打，需要你先点头）
+python dll补丁.py "<Mods>"           # 已登记的 dll 补丁自动重打，已打过的跳过
 ```
 
 `dll文案.py 翻译` 用的那份 `对照表.json` 别删，mod 更新后拿它重跑一次就行，不用重新翻。仓库 [`dll对照表/`](dll对照表) 里已经放了两份，可直接复用。
@@ -160,6 +161,14 @@ python dll文案.py 翻译 "<Mods>\SkipFishingMinigameDotnet5\SkipFishingMinigam
 ```
 
 `#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。自己写对照表时，**译文末尾不要带空格**（工具回读断言会把它判为长度不对），要冒号就用全角「：」。
+
+想让它自己重打、不用每次点名：把 mod 的 dll 路径和对照表登记进仓库根目录的 [`dll补丁配置.json`](dll补丁配置.json)，之后一条命令就够，已打过的会自己跳过：
+
+```
+python dll补丁.py "<Mods>"
+```
+
+登记这件事等于你点头过一次，所以新增条目要你自己确认；已经在里面的（自动动物门、跳过钓鱼小游戏、村民地图定位）以后全自动。
 
 `dll_npc_name.ps1` 不需要联网、不需要装任何库：它直接用游戏自带的 `smapi-internal\Mono.Cecil.dll`，`check` 只看不改、`patch` 自动留 `.bak`、`restore` 原样还原；对已经打过补丁的 dll 再跑 `patch` 会提示「已经是中文版」并且一个字节都不动。
 
@@ -232,6 +241,8 @@ AI任务书.md         给 AI 执行代理看的完整流程（一句话开跑�
 汉化流水线.py        内核：扫描、抽取、写入、校验、双语规则
 名词核对.py          装完再跑一遍：查缺键、未翻、与官方译名不一致
 dll文案.py          .dll 里 #US 堆字符串的原地替换
+dll补丁.py           按 dll补丁配置.json 自动重打 dll 补丁（幂等）
+dll补丁配置.json     登记「你已经同意改的 dll 补丁」清单
 dll_npc_name.ps1    GMCM 里 NPC 名单显示英文时改 IL
 dll对照表/          现成可复用的对照表：AutoAnimalDoors、SkipFishingMinigame
 *.bat               1_扫描准备 / 2_安装进游戏 / 3_体检；打包成exe.bat 自制免安装 exe

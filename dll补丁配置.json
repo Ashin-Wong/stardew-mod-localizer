@@ -1,0 +1,22 @@
+{
+  "说明": "登记在这里的 dll 补丁 = 用户已经明确同意过一次，dll补丁.py 会直接重打、不再逐次征询。新增补丁要先把 dll 路径和对照表写进本文件，写入前需用户点头。",
+  "补丁": [
+    {
+      "名称": "自动动物门",
+      "类型": "us",
+      "dll": "AutoAnimalDoors\\AutoAnimalDoors.dll",
+      "对照表": "dll对照表\\AutoAnimalDoors.json"
+    },
+    {
+      "名称": "跳过钓鱼小游戏",
+      "类型": "us",
+      "dll": "SkipFishingMinigameDotnet5\\SkipFishingMinigame.dll",
+      "对照表": "dll对照表\\SkipFishingMinigame.json"
+    },
+    {
+      "名称": "村民地图定位",
+      "类型": "npc",
+      "dll": "NPCMapLocations\\NPCMapLocations.dll"
+    }
+  ]
+}
