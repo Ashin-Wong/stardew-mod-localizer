@@ -137,6 +137,23 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 </details>
 
 <details>
+<summary><b>▶ 换一台新电脑（第一次用，可能碰上什么）</b></summary>
+
+下面几条都在一台「只有游戏、没有 Python、路径带中文和空格」的干净环境里实跑过：
+
+| 情况 | 会怎样 | 怎么处理 |
+| --- | --- | --- |
+| 没装 Python | `.py` 双击没反应或弹 Microsoft Store | 用 exe（见上一节），别碰 `.py` |
+| 游戏不在 Steam 默认目录 | 不传路径时工具会去找 `C:\Program Files (x86)\Steam\...`，找不到会问你 | 把 `Mods` **整个拖到 exe 上**，或命令里带上路径；它会从 Mods 往上认游戏本体 |
+| 路径有中文 / 空格 | 正常，实测 `…\新电脑 测试\Stardew Valley\Mods` 可跑 | 路径用引号包住即可 |
+| 某个 mod 的 JSON 被别的工具改坏、或存成 GBK | `准备` 会点名「有 N 个 mod 的文件读不动」并跳过，不写坏文件 | 把那个 JSON 修回 UTF-8 再跑一次；游戏里仍是英文多半就是这个原因 |
+| 第一次运行 exe 被 SmartScreen / 杀软拦 | 因为没有代码签名证书，属于正常拦截 | 「更多信息 → 仍要运行」；把 exe 放到固定文件夹，`工作区` 会建在它旁边 |
+| 游戏正开着 | 写入可能被占用失败 | 先退出游戏，装完再启动（SMAPI 启动时才读 i18n） |
+| 提示「…里没有清单文件，先运行 准备」 | 上次用的 Mods 和这次的路径不是同一个 | 提示里会直接给出上次那个 Mods 路径，照着带上 |
+
+</details>
+
+<details>
 <summary><b>▶ 「带不带英文」怎么判</b></summary>
 
 只看一件事：这个位置能不能直接改语言文件。
