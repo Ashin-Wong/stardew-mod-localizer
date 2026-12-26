@@ -40,8 +40,41 @@ import shutil
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CORE_PATH = os.path.join(HERE, "汉化流水线.py")
+
+def _init_console():
+    """Windows 控制台默认 GBK 代码页，✓ ✗ 这类符号会直接抛 UnicodeEncodeError。
+    打包成 exe 双击运行时尤其明显：先把输出切到 UTF-8，再兜底 replace。"""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+            ctypes.windll.kernel32.SetConsoleCP(65001)
+        except Exception:
+            pass
+    for name in ("stdout", "stderr"):
+        s = getattr(sys, name, None)
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+_init_console()
+
+def _exe_dir():
+    """打包成 exe 时，工作区落在 exe 旁边，而不是临时解包目录。"""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _res_dir():
+    """内核 .py 跟着 exe 一起打进去；直接跑源码时就是脚本目录。"""
+    return getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+
+
+HERE = _exe_dir()
+CORE_PATH = os.path.join(_res_dir(), "汉化流水线.py")
 GLOSSARY = os.path.join(HERE, "术语表.csv")
 PARALLEL = os.path.join(HERE, "官方对照.csv")
 WORKSPACE = os.path.join(HERE, "工作区")
@@ -84,10 +117,15 @@ STEAM_GUESSES = _mods_candidates()
 
 # 输出兜底：PowerShell 的 `| Select-Object -First N`、Linux 的 `| head` 会提前关闭管道，
 # 直接 print 会抛 OSError，这里吞掉，不影响已写盘的结果。
+PROG = "星露谷Mod汉化.exe" if getattr(sys, "frozen", False) else "python 一键汉化.py"
+
+
 def out(*a, **k):
+    if a and PROG != "python 一键汉化.py":
+        a = tuple(x.replace("python 一键汉化.py", PROG) if isinstance(x, str) else x for x in a)
     try:
         print(*a, **k)
-    except (BrokenPipeError, OSError):
+    except (BrokenPipeError, OSError, UnicodeEncodeError):
         pass
 
 
@@ -110,6 +148,50 @@ def guess_mods():
         if os.path.isdir(p):
             return p
     return ""
+
+
+GAME_MARKS = ("Stardew Valley.exe", "StardewModdingAPI.exe", "StardewModdingAPI.dll", "Content")
+
+
+def game_root_of(mods_root):
+    """Mods 的上一级就是游戏根（便携版、移动硬盘、非 Steam 版都成立）。认不出返回空串。"""
+    if not mods_root:
+        return ""
+    cur = os.path.abspath(mods_root)
+    for _ in range(3):
+        parent = os.path.dirname(cur)
+        if not parent or parent == cur:
+            break
+        cur = parent
+        if any(os.path.exists(os.path.join(cur, m)) for m in GAME_MARKS):
+            return cur
+    return ""
+
+
+def game_root_note(mods_root):
+    root = game_root_of(mods_root)
+    if root:
+        return f"游戏目录：{root}（从 Mods 往上认出来的）"
+    return "提示：Mods 的上级没看到游戏本体，路径可能填错了；要是游戏装在别处，直接把 Mods 文件夹整个拖到 exe 上最省事。"
+
+
+def only_parts(only):
+    return [x.strip().lower() for x in (only or "").replace("，", ",").split(",") if x.strip()]
+
+
+def only_filter(mods, only):
+    """--only：只保留「mod 名 / 目录名」里含指定片段的 mod（逗号分隔多个，任一命中即保留）。"""
+    parts = only_parts(only)
+    if not parts:
+        return mods
+    keep = []
+    for path, man in mods:
+        tag = f"{man.get('Name') or ''} {os.path.basename(path)}".lower()
+        if any(s in tag for s in parts):
+            keep.append((path, man))
+    if not keep:
+        sys.exit(f"--only 没匹配到任何 mod：{only}（用 mod 名或文件夹名的一部分，别带路径）")
+    return keep
 
 
 def ask_mods(given):
@@ -208,6 +290,8 @@ def cmd_prepare(args):
     mods = core.find_mods(mods_root)
     if not mods:
         sys.exit(f"{mods_root} 下没有找到任何 mod（要含 manifest.json）。")
+    mods = only_filter(mods, getattr(args, "only", ""))
+    out(game_root_note(mods_root))
 
     os.makedirs(LIST_DIR, exist_ok=True)
     os.makedirs(REPORT_DIR, exist_ok=True)
@@ -279,7 +363,8 @@ def cmd_prepare(args):
         if cp["is_cp"] and cp["inline"]:
             need_pkg.append((name, len(cp["inline"])))
 
-    with open(os.path.join(REPORT_DIR, "汉化现状.csv"), "w", encoding="utf-8-sig", newline="") as f:
+    csv_path = os.path.join(REPORT_DIR, "汉化现状_筛选.csv" if only_parts(getattr(args, "only", "")) else "汉化现状.csv")
+    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["Mod", "目录名", "UniqueID", "版本", "类型", "总键数", "已有中文键",
                     "待译键", "CP占位用量", "CP写死条数", "建议动作"])
@@ -305,7 +390,7 @@ def cmd_prepare(args):
             out(f"    · {n}（{c} 条）")
     out("=" * 62)
     out(f"清单目录：{LIST_DIR}")
-    out(f"现状报告：{os.path.join(REPORT_DIR, '汉化现状.csv')}")
+    out(f"现状报告：{csv_path}")
     out(f"AI 任务书：{AI_DOC}")
     if todo_total == 0:
         out("")
@@ -412,12 +497,13 @@ def cmd_install(args):
     if not mods:
         sys.exit(f"{mods_root} 下没有找到任何 mod。")
 
-    by_base = {safe(man.get("Name") or os.path.basename(p)): (p, man) for p, man in mods}
+    by_base = {safe(man.get("Name") or os.path.basename(p)): (p, man) for p, man in only_filter(mods, getattr(args, "only", ""))}
     files = []
     if os.path.isdir(LIST_DIR):
         files = [f for f in os.listdir(LIST_DIR) if f.endswith(("__todo.json", "__zh.json"))]
     if not files:
-        sys.exit(f"{LIST_DIR} 里没有清单文件，先运行 准备。")
+        hint = "（--only 指定的 mod 可能都已经翻完了）" if only_parts(getattr(args, "only", "")) else ""
+        sys.exit(f"{LIST_DIR} 里没有清单文件，先运行 准备。{hint}")
 
     logs, done, skipped = [], 0, 0
     all_pairs = {}
@@ -932,7 +1018,7 @@ def cmd_names(args):
     mods_root = ask_mods(args.mods)
     gloss = core.load_glossary(args.glossary)
     par = load_parallel()
-    mods = core.find_mods(mods_root)
+    mods = only_filter(core.find_mods(mods_root), getattr(args, "only", ""))
     if not mods:
         sys.exit(f"{mods_root} 下没有找到任何 mod。")
     os.makedirs(NAME_DIR, exist_ok=True)
@@ -1068,6 +1154,8 @@ def cmd_selfcheck(args):
     std = getattr(sys, "stdlib_module_names", None)
     mods_found, third = [], []
     for fp in (os.path.abspath(__file__), CORE_PATH):
+        if not os.path.isfile(fp):
+            continue
         with open(fp, encoding="utf-8") as f:
             for line in f:
                 m = re.match(r"\s*(?:import|from)\s+([A-Za-z_][\w.]*)", line)
@@ -1111,7 +1199,33 @@ def cmd_selfcheck(args):
 
 
 # ---------------------------------------------------------------- 入口
+def _welcome():
+    """双击 exe 不给参数时的自述页，别让它默默去扫一遍。"""
+    out("=" * 62)
+    out("星露谷 Mod 汉化工具" + ("（免安装版）" if getattr(sys, "frozen", False) else ""))
+    out("=" * 62)
+    out(f'  {PROG} 自检                    看看环境和 Mods 认不认得')
+    out(f'  {PROG} 准备 "<Mods 路径>"       扫一遍，列出要翻的')
+    out(f'  {PROG} 安装 "<Mods 路径>"       把填好的中文写回游戏')
+    out(f'  {PROG} 体检 "<Mods 路径>"       再查一遍有没有漏的')
+    out("")
+    out("  最省事：把 Mods 文件夹直接拖到这个 exe 上，等于自动跑一遍「准备」")
+    out('  只想翻新装的那几个：后面加 --only "名字片段"')
+    out("  完整说明：https://github.com/Ashin-Wong/stardew-mod-localizer")
+    if getattr(sys, "frozen", False):
+        try:
+            input("\n按回车键关闭窗口…")
+        except Exception:
+            pass
+
+
 def main():
+    if len(sys.argv) == 1:
+        _welcome()
+        return 0
+    # 把一个文件夹拖到 exe 图标上 = 给路径 → 直接当成「准备」
+    if len(sys.argv) >= 2 and not sys.argv[1].startswith("-") and os.path.isdir(sys.argv[1]):
+        sys.argv = [sys.argv[0], "准备", sys.argv[1]] + sys.argv[2:]
     ap = argparse.ArgumentParser(description="星露谷 Mod 汉化一键版")
     ap.add_argument("step", nargs="?", default="准备",
                     choices=["准备", "安装", "撤销", "体检", "自检", "分段", "合并", "润色", "名称", "名称安装",
@@ -1124,6 +1238,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="只校验不写盘")
     ap.add_argument("--batch", type=int, default=BATCH_SIZE, help=f"分段时每批条数（默认 {BATCH_SIZE}）")
     ap.add_argument("--force", action="store_true", help="名称：连已经是中文的也列出来重取")
+    ap.add_argument("--only", default="", help="只处理 mod 名或文件夹名含该片段的 mod（逗号分隔多个），准备/安装/名称 都认")
     ap.add_argument("--keep-en", action="store_true", help="（已默认开启）名称写成「中文名（English）」")
     ap.add_argument("--bilingual", default=None,
                     choices=["auto", "all", "slash", "paren", "newline", "mono"],
