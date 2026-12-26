@@ -1,6 +1,7 @@
 <h1 align="center">🌾 星露谷 Mod 汉化流水线</h1>
 
 <p align="center">把英文 mod 一键变中文 · 纯 Python 标准库 · 离线可跑 · 改前自动备份</p>
+<p align="center">只写译文，不碰游戏文件、不改 mod 代码</p>
 
 <p align="center">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
@@ -34,10 +35,16 @@
 | --- | --- | --- |
 | `i18n/zh.json`（含 `smapi-internal`） | 补缺键、写中文 | 纯中文，游戏直读 |
 | `manifest.json` 的 `Name` | 改显示名 | `NPC 地图位置（NPC Map Locations）` |
-| `.dll` 里 `#US` 硬编码文案 | 原地替换，长度前缀与堆布局不动 | 中文，剩余字节补空格 |
-| GMCM 里显示内部 ID 的 NPC 名单 | `dll_npc_name.ps1` 改 IL，读官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯… |
+| `.dll` 里 `#US` 硬编码文案 | 原地替换，长度前缀与堆布局不动 | 中文，剩余字节补空格（要你明确点头才跑） |
+| GMCM 里显示内部 ID 的 NPC 名单 | `dll_npc_name.ps1` 改 IL，读官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯…（同上） |
 
-**绝不碰**：`UniqueID`、存档、`config.json` 里的值、别的 mod 的文件。写盘前先留 `.bak`，`撤销` 可回滚。
+**三条硬红线**（写死在 [AI任务书.md](AI任务书.md)，让 AI 跑也一样）：
+
+1. **不碰游戏文件** — 游戏目录里 `Mods` 以外的东西，`Stardew Valley.exe`、`Content\`、`smapi-internal\`、存档，一律只读。唯一例外是 SMAPI 自己的界面语言文件 `smapi-internal\i18n\zh.json`（它本身就是译文，只在已存在时改、先留 `.bak`、不新建）
+2. **不改原代码** — mod 的 `.dll` / `.exe` / `.cs` 不动；上面两条 dll 进阶命令默认不跑，你说要改哪个才改
+3. **只做翻译内容** — 只写 `i18n\zh.json` 的译文和 `manifest.json` 的 `Name`；`UniqueID`、`config.json`、图片音效、其它任何文件一个字节都不写
+
+写盘前先留 `.bak`，`撤销` 可回滚。
 
 ## 命令速查
 
@@ -180,6 +187,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 <summary><b>▶ 合规与风险</b></summary>
 
 - 只改自己机器上的 mod，改前留 `.bak`
+- 只写译文和 `Name`：不碰游戏本体文件、不改 mod 代码（dll 那两条要你同意才跑）
 - 不随附、不重分发任何 mod 的代码或资源；改过的 `.dll` 不要对外传
 - 译文仅供个人使用；想公开发布先看 mod 作者许可（不少 mod 不允许转载译文）
 
