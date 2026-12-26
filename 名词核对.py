@@ -175,7 +175,10 @@ def main(argv):
     if not os.path.isdir(mods):
         print(f"找不到 Mods 目录：{mods}")
         return 2
-    script_dir = os.path.dirname(os.path.abspath(__file__))
+    if getattr(sys, "frozen", False):
+        script_dir = os.path.dirname(os.path.abspath(sys.executable))
+    else:
+        script_dir = os.path.dirname(os.path.abspath(__file__))
     gp = find_glossary(args.glossary, script_dir)
     term = load_glossary(gp)
     white = collect_whitelist(mods)
