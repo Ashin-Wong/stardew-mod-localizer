@@ -33,21 +33,41 @@
 | `i18n/zh.json`（含 `smapi-internal`） | 补缺键、写中文 | 纯中文，游戏直读 |
 | `manifest.json` 的 `Name` | 改显示名 | `NPC 地图位置（NPC Map Locations）` |
 | `.dll` 里 `#US` 硬编码文案 | 原地替换，长度前缀与堆布局不动 | 中文，剩余字节补空格（要你明确点头才跑） |
-| GMCM 里显示内部 ID 的 NPC 名单 | `dll_npc_name.ps1` 改 IL，读官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯…（同上） |
+| GMCM 里显示内部 ID 的 NPC 名单 | 改 IL，读官方 `Strings/NPCNames` | 阿比盖尔、亚历克斯…（同上） |
 
-**三条硬红线**（写死在 [AI任务书.md](AI任务书.md)，让 AI 跑也一样）：
+### 三条硬红线（写死在 [AI任务书.md](AI任务书.md)，让 AI 跑也一样）
 
 1. **不碰游戏文件** — 游戏目录里 `Mods` 以外的东西，`Stardew Valley.exe`、`Content\`、`smapi-internal\`、存档，一律只读。唯一例外是 SMAPI 自己的界面语言文件 `smapi-internal\i18n\zh.json`（它本身就是译文，只在已存在时改、先留 `.bak`、不新建）
-2. **不改原代码** — mod 的 `.dll` / `.exe` / `.cs` 不动；上面两条 dll 进阶命令默认不跑，你说要改哪个才改
+2. **不改原代码** — mod 的 `.dll` / `.exe` / `.cs` 不动；上面两条 dll 进阶操作默认不跑，你说要改哪个才改
 3. **只做翻译内容** — 只写 `i18n\zh.json` 的译文和 `manifest.json` 的 `Name`；`UniqueID`、`config.json`、图片音效、其它任何文件一个字节都不写
 
 写盘前先留 `.bak`，`撤销` 可回滚。
+
+## 不想交给 AI：自己跑
+
+```bat
+1_扫描准备.bat
+2_安装进游戏.bat
+3_体检.bat
+```
+
+双击即可，不传路径时按 Steam 常见路径自动找。等价命令行：
+
+```
+python 一键汉化.py 准备 "<Mods>"
+（把 工作区\AI指令.md 整段交给任意 AI，让它按格式填 zh 存回）
+python 一键汉化.py 合并
+python 一键汉化.py 安装
+python 一键汉化.py 体检
+```
+
+不会看命令行：图文版使用手册（在线）https://4mj4gp70x4fpr.doubao.link/app/app_17mhggjn300
 
 ## 命令速查
 
 | 命令 | 作用 |
 | --- | --- |
-| `准备 <Mods>` | 扫描 mod，生成清单 + AI 任务书 + 现状报告（只列缺的、没翻的） |
+| `准备 <Mods>` | 扫描 mod，生成清单 + AI 指令 + 现状报告（只列缺的、没翻的） |
 | `分段` / `合并` | 条目多时切成小批（默认 30 条），逐批翻完再回灌 |
 | `安装` / `体检` | 写 `zh.json` 并回读校验（键数、占位符、编码）；`--dry-run` 只校验不写盘 |
 | `名称` / `名称安装` | 收集 / 写入中文 mod 名，默认「中文名（English）」 |
@@ -55,18 +75,14 @@
 | `撤销` / `自检` | 用 `.bak` 还原 / 证明只用标准库、能否找到 Mods |
 | `只翻.py` | 只处理点名的 mod：`python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"` |
 
-> 装完之后想再查一遍漏译：跑 `python 名词核对.py "<Mods 路径>"`。它会报四类、「缺键 / 整条未翻 / 中文里夹英文 / 与官方译名不一致」，其中最后一类只是提醒（通用词如箱子/宝箱按语境取舍）；自备 `术语表.csv` 才会比对官方译名，加 `--csv 报告.csv` 存明细。
+装完之后想再查一遍漏译：`python 名词核对.py "<Mods 路径>"`。它报四类「缺键 / 整条未翻 / 中文里夹英文 / 与官方译名不一致」，最后一类只是提醒（通用词如箱子、宝箱按语境取舍）；自备 `术语表.csv` 才会比对官方译名，加 `--csv 报告.csv` 存明细。
+
+## 常见情况
 
 <details>
 <summary><b>▶ 后面又装了新 mod：只翻新的</b></summary>
 
-`准备` 天生是「缺什么补什么」，不会重翻已经翻好的：
-
-- 判定只看 `i18n/zh.json`：**没有这个键**、或**中文和英文一模一样**，才算待译
-- 清单按 mod 单独生成（`工作区/清单/<mod>__todo.json`），翻完的 mod 不进清单，报告里标「已完整」
-- `安装` 是合并写入，只把清单里的条目并进 `zh.json`，不动其它 mod、不覆盖已有译文
-
-新装了 mod，重跑一遍就行：
+`准备` 天生是「缺什么补什么」，不会重翻已经翻好的：判定只看 `i18n/zh.json`——**没有这个键**、或**中文和英文一模一样**，才算待译。翻完的 mod 不生成清单，报告里标「已完整」。
 
 ```
 python 一键汉化.py 准备 "<Mods>"      # 只列新的 / 漏的
@@ -74,7 +90,7 @@ python 一键汉化.py 安装 "<Mods>"
 python 一键汉化.py 体检 "<Mods>"
 ```
 
-只想动其中几个（比如刚装的这两个）：
+只动其中几个（比如刚装的这两个）：
 
 ```
 python 只翻.py 准备 "<Mods>" --only "Automate,NPC Map"
@@ -82,87 +98,7 @@ python 只翻.py 安装 "<Mods>" --only "Automate,NPC Map"
 python 只翻.py 名称 "<Mods>" --only "Automate"
 ```
 
-`--only` 认 mod 名或文件夹名的任意片段，逗号分隔，没点名的 mod 一个都不碰。`只翻.py` 是一层薄壳，主脚本自带的 `--only` 会被它直接透传，旧版主脚本则把扫描范围收窄，两种都能用。带筛选时现状报告另存为 `汉化现状_筛选.csv`，不会盖掉全量那份。
-
-另外两种情况：老 mod 更新版本只会补新增的键，旧译文保留；名字已经是「中文（English）」的会被 `名称` 跳过（`--force` 才重列，不建议）。
-
-</details>
-
-<details>
-<summary><b>▶ 不想交给 AI：自己一步步跑</b></summary>
-
-```
-python 一键汉化.py 准备 "D:\SteamLibrary\steamapps\common\Stardew Valley\Mods"
-（把 工作区/AI指令.md 整段交给任意 AI，让它按格式填 zh 存回）
-python 一键汉化.py 合并
-python 一键汉化.py 安装
-python 一键汉化.py 体检
-```
-
-Windows 下也可直接双击 `1_扫描准备.bat` → `2_安装进游戏.bat` → `3_体检.bat`。不传 Mods 路径时按 Steam 常见路径自动找。
-
-图文版使用手册（在线）：https://4mj4gp70x4fpr.doubao.link/app/app_17mhggjn300
-
-</details>
-
-<details>
-<summary><b>▶ .dll 深水区：改 #US 硬编码文案</b></summary>
-
-```
-python dll文案.py 列表  <某个.dll>               # 看有哪些字符串、每条能放几个字
-python dll文案.py 翻译  <某个.dll>  对照表.json   # 原地换中文，自动 .bak
-python dll文案.py 还原  <某个.dll>
-powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dll>
-```
-
-`dll对照表/` 里已经放好两份现成对照表：`AutoAnimalDoors.json`（24 条配置项）和 `SkipFishingMinigame.json`（16 条配置项）。这两个 mod 更新后要重打补丁，直接拿来用，不用重翻：
-
-```
-python dll文案.py 翻译 "<Mods>\AutoAnimalDoors\AutoAnimalDoors.dll" "dll对照表\AutoAnimalDoors.json"
-python dll文案.py 翻译 "<Mods>\SkipFishingMinigameDotnet5\SkipFishingMinigame.dll" "dll对照表\SkipFishingMinigame.json"
-```
-
-`#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。另外写对照表时，**译文末尾不要带空格**（工具回读断言会把它判为长度不对），想要冒号就用全角「：」。
-
-`dll_npc_name.ps1` 不需要联网、不需要装任何库：它直接用游戏自带的 `smapi-internal\Mono.Cecil.dll`，`check` 只看不改、`patch` 自动留 `.bak`、`restore` 原样还原；对已经打过补丁的 dll 再跑 `patch` 会提示「已经是中文版」并且一个字节都不动。
-
-</details>
-
-<details>
-<summary><b>▶ 不想装 Python：用打包好的 exe</b></summary>
-
-[**Releases → 最新版**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases/latest) 里下载名字带 `portable-exe` 的 zip（约 21 MB），解压得到三个单文件 exe，电脑上不需要装 Python：
-
-```
-星露谷Mod汉化.exe 自检
-星露谷Mod汉化.exe 准备 "…\Stardew Valley\Mods"
-星露谷Mod汉化.exe 安装 "…\Stardew Valley\Mods"
-星露谷Mod汉化.exe 体检 "…\Stardew Valley\Mods"
-```
-
-- 最省事：把游戏目录里的 `Mods` 文件夹直接拖到 exe 图标上，等于自动跑一遍「准备」；它会从 Mods 往上认出游戏本体在哪，认不出会提示路径填错
-- 双击不给参数会弹出用法说明；`工作区` 就生成在 exe 旁边
-- `名词核对.exe`、`dll文案.exe` 是另两个进阶工具，用法和同名 .py 一致
-- 交给 AI 跑时，把命令里的 `python 一键汉化.py` 换成 `星露谷Mod汉化.exe` 即可
-
-想自己打包：双击 `打包成exe.bat`（只在有 Python 的机器上做一次，产物给别人用就不用装 Python）。
-
-</details>
-
-<details>
-<summary><b>▶ 换一台新电脑（第一次用，可能碰上什么）</b></summary>
-
-下面几条都在一台「只有游戏、没有 Python、路径带中文和空格」的干净环境里实跑过：
-
-| 情况 | 会怎样 | 怎么处理 |
-| --- | --- | --- |
-| 没装 Python | `.py` 双击没反应或弹 Microsoft Store | 用 exe（见上一节），别碰 `.py` |
-| 游戏不在 Steam 默认目录 | 不传路径时工具会去找 `C:\Program Files (x86)\Steam\...`，找不到会问你 | 把 `Mods` **整个拖到 exe 上**，或命令里带上路径；它会从 Mods 往上认游戏本体 |
-| 路径有中文 / 空格 | 正常，实测 `…\新电脑 测试\Stardew Valley\Mods` 可跑 | 路径用引号包住即可 |
-| 某个 mod 的 JSON 被别的工具改坏、或存成 GBK | `准备` 会点名「有 N 个 mod 的文件读不动」并跳过，不写坏文件 | 把那个 JSON 修回 UTF-8 再跑一次；游戏里仍是英文多半就是这个原因 |
-| 第一次运行 exe 被 SmartScreen / 杀软拦 | 因为没有代码签名证书，属于正常拦截 | 「更多信息 → 仍要运行」；把 exe 放到固定文件夹，`工作区` 会建在它旁边 |
-| 游戏正开着 | 写入可能被占用失败 | 先退出游戏，装完再启动（SMAPI 启动时才读 i18n） |
-| 提示「…里没有清单文件，先运行 准备」 | 上次用的 Mods 和这次的路径不是同一个 | 提示里会直接给出上次那个 Mods 路径，照着带上 |
+`--only` 认 mod 名或文件夹名的任意片段，逗号分隔，没点名的 mod 一个都不碰；带筛选时现状报告另存为 `汉化现状_筛选.csv`，不盖掉全量那份。老 mod 更新版本只补新增的键；名字已经是「中文（English）」的会被 `名称` 跳过（`--force` 才重列，不建议）。
 
 </details>
 
@@ -190,7 +126,7 @@ python 名词核对.py "<Mods>"          # 再扫一遍缺键、整条没翻
 （dll 那部分按 AI任务书 第 6 节重打，需要你先点头）
 ```
 
-`dll文案.py 翻译` 用的那份 `对照表.json` 别删，mod 更新后拿它重跑一次就行，不用重新翻。
+`dll文案.py 翻译` 用的那份 `对照表.json` 别删，mod 更新后拿它重跑一次就行，不用重新翻。仓库 [`dll对照表/`](dll对照表) 里已经放了两份，可直接复用。
 
 </details>
 
@@ -207,11 +143,72 @@ python 名词核对.py "<Mods>"          # 再扫一遍缺键、整条没翻
 </details>
 
 <details>
+<summary><b>▶ .dll 深水区：改 #US 硬编码文案</b></summary>
+
+```
+python dll文案.py 列表  <某个.dll>               # 看有哪些字符串、每条能放几个字
+python dll文案.py 翻译  <某个.dll>  对照表.json   # 原地换中文，自动 .bak
+python dll文案.py 还原  <某个.dll>
+powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dll>
+```
+
+[`dll对照表/`](dll对照表) 里放了两份现成对照表：`AutoAnimalDoors.json`（24 条配置项）、`SkipFishingMinigame.json`（16 条配置项）。这两个 mod 更新后要重打补丁，直接拿来用，不用重翻：
+
+```
+python dll文案.py 翻译 "<Mods>\AutoAnimalDoors\AutoAnimalDoors.dll" "dll对照表\AutoAnimalDoors.json"
+python dll文案.py 翻译 "<Mods>\SkipFishingMinigameDotnet5\SkipFishingMinigame.dll" "dll对照表\SkipFishingMinigame.json"
+```
+
+`#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。自己写对照表时，**译文末尾不要带空格**（工具回读断言会把它判为长度不对），要冒号就用全角「：」。
+
+`dll_npc_name.ps1` 不需要联网、不需要装任何库：它直接用游戏自带的 `smapi-internal\Mono.Cecil.dll`，`check` 只看不改、`patch` 自动留 `.bak`、`restore` 原样还原；对已经打过补丁的 dll 再跑 `patch` 会提示「已经是中文版」并且一个字节都不动。
+
+</details>
+
+<details>
+<summary><b>▶ 不想装 Python：用打包好的 exe</b></summary>
+
+[**Releases → 最新版**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases/latest) 里下载名字带 `portable-exe` 的 zip（约 21 MB），解压得到三个单文件 exe，电脑上不需要装 Python：
+
+```
+星露谷Mod汉化.exe 自检
+星露谷Mod汉化.exe 准备 "…\Stardew Valley\Mods"
+星露谷Mod汉化.exe 安装 "…\Stardew Valley\Mods"
+星露谷Mod汉化.exe 体检 "…\Stardew Valley\Mods"
+```
+
+- 最省事：把游戏目录里的 `Mods` 文件夹直接拖到 exe 图标上，等于自动跑一遍「准备」；它会从 Mods 往上认出游戏本体在哪，认不出会提示路径填错
+- 双击不给参数会弹出用法说明；`工作区` 就生成在 exe 旁边
+- `名词核对.exe`、`dll文案.exe` 是另两个进阶工具，用法和同名 `.py` 一致
+- 交给 AI 跑时，把命令里的 `python 一键汉化.py` 换成 `星露谷Mod汉化.exe` 即可
+
+想自己打包：双击 `打包成exe.bat`（只在有 Python 的机器上做一次，产物给别人用就不用装 Python）。
+
+</details>
+
+<details>
+<summary><b>▶ 换一台新电脑（第一次用，可能碰上什么）</b></summary>
+
+下面几条都在一台「只有游戏、没有 Python、路径带中文和空格」的干净环境里实跑过：
+
+| 情况 | 会怎样 | 怎么处理 |
+| --- | --- | --- |
+| 没装 Python | `.py` 双击没反应或弹 Microsoft Store | 用 exe（见上一节），别碰 `.py` |
+| 游戏不在 Steam 默认目录 | 不传路径时工具会去找 `C:\Program Files (x86)\Steam\...`，找不到会问你 | 把 `Mods` **整个拖到 exe 上**，或命令里带上路径；它会从 Mods 往上认游戏本体 |
+| 路径有中文 / 空格 | 正常，实测 `…\新电脑 测试\Stardew Valley\Mods` 可跑 | 路径用引号包住即可 |
+| 某个 mod 的 JSON 被别的工具改坏、或存成 GBK | `准备` 会点名「有 N 个 mod 的文件读不动」并跳过，不写坏文件 | 把那个 JSON 修回 UTF-8 再跑一次；游戏里仍是英文多半就是这个原因 |
+| 第一次运行 exe 被 SmartScreen / 杀软拦 | 因为没有代码签名证书，属于正常拦截 | 「更多信息 → 仍要运行」；把 exe 放到固定文件夹，`工作区` 会建在它旁边 |
+| 游戏正开着 | 写入可能被占用失败 | 先退出游戏，装完再启动（SMAPI 启动时才读 i18n） |
+| 提示「…里没有清单文件，先运行 准备」 | 上次用的 Mods 和这次路径不是同一个 | 提示里会直接给出上次那个 Mods 路径，照着带上 |
+
+</details>
+
+<details>
 <summary><b>▶ 可选数据文件（本仓库不附带）</b></summary>
 
 `术语表.csv`（官方译名词表，带分类列）与 `官方对照.csv`（官方整句中英对照）由**游戏本体的官方文本**整理而来，版权属于游戏作者，所以不随仓库分发。
 
-没有它们也能跑：`准备` 会跳过官方库匹配，`名词核对.py` 只查缺键与未翻；自己整理一份放脚本同目录、用上面这两个文件名，就会被自动读进去。
+没有它们也能跑：`准备` 会跳过官方库匹配，`名词核对.py` 只查缺键与未翻；自己整理一份放脚本同目录、用这两个文件名，就会被自动读进去。
 
 </details>
 
@@ -229,17 +226,17 @@ python 名词核对.py "<Mods>"          # 再扫一遍缺键、整条没翻
 <summary><b>▶ 目录结构</b></summary>
 
 ```
-AI任务书.md         给 AI 执行代理看的完整流程（一句话就能开跑的关键）
+AI任务书.md         给 AI 执行代理看的完整流程（一句话开跑的关键，先读它）
 一键汉化.py          命令行主入口（准备/安装/体检/名称…）
 只翻.py             只处理点名的 mod（--only），其余一律不动
 汉化流水线.py        内核：扫描、抽取、写入、校验、双语规则
 名词核对.py          装完再跑一遍：查缺键、未翻、与官方译名不一致
 dll文案.py          .dll 里 #US 堆字符串的原地替换
-dll对照表/          现成可复用的 dll 对照表（AutoAnimalDoors、SkipFishingMinigame）
 dll_npc_name.ps1    GMCM 里 NPC 名单显示英文时改 IL
-*.bat               双击即用的三个入口；打包成exe.bat 用来自制免安装 exe
-examples/           三个假 mod，可跑 python 一键汉化.py 自检 examples\Mods
-工作区/             运行产物（清单、批次、记忆库、报告），已 gitignore
+dll对照表/          现成可复用的对照表：AutoAnimalDoors、SkipFishingMinigame
+*.bat               1_扫描准备 / 2_安装进游戏 / 3_体检；打包成exe.bat 自制免安装 exe
+examples/           三个假 mod + 对照表示例，可跑 python 一键汉化.py 自检 examples\Mods
+工作区/             运行后才生成（清单、批次、记忆库、报告），已 gitignore
 ```
 
 </details>
@@ -260,6 +257,6 @@ A dependency-free toolkit that localizes Stardew Valley mods into Chinese: fills
 我的 mod 文件夹路径是：<your Mods folder>
 ```
 
-The agent reads [AI任务书.md](AI任务书.md) and does the rest. `名词核对.py` re-checks an already-localized Mods folder for missing keys, untranslated values and official-term mismatches. Runs are incremental: only missing or still-English keys are listed, existing translations are never overwritten, and `--only "name-fragment"` (via 只翻.py) limits a run to specific mods. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
+The agent reads [AI任务书.md](AI任务书.md) and does the rest. `名词核对.py` re-checks an already-localized Mods folder for missing keys, untranslated values and official-term mismatches. Runs are incremental: only missing or still-English keys are listed, existing translations are never overwritten, and `--only "name-fragment"` (via 只翻.py) limits a run to specific mods. Ready-made DLL translation tables live in `dll对照表/`. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
 
 </details>
