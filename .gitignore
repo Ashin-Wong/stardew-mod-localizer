@@ -21,3 +21,9 @@ zh.json.bak
 .idea/
 Thumbs.db
 .DS_Store
+# 打包产物（发到 Releases，不进仓库）
+免安装版/
+dist/
+build/
+*.exe
+*.zip
