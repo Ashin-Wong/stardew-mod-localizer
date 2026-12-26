@@ -22,6 +22,7 @@
 - 流程、翻译规则、校验标准、dll 进阶全在 [**AI任务书.md**](AI任务书.md)，AI 会自己读，你不需要再看。
 - 本地还没有仓库没关系，任务书里会让它先 `git clone`；若它打不开 GitHub 页面，给它 raw 地址：`https://raw.githubusercontent.com/Ashin-Wong/stardew-mod-localizer/main/AI任务书.md`
 - 只能聊天、不能执行命令的 AI，会退化成把命令逐条列给你，不会假装完成。
+- 电脑上没有 Python：用 [Releases](https://github.com/Ashin-Wong/stardew-mod-localizer/releases) 里的免安装 exe，同样不用装任何环境。
 
 ---
 
@@ -115,6 +116,26 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 </details>
 
 <details>
+<summary><b>▶ 不想装 Python：用打包好的 exe</b></summary>
+
+[**Releases**](https://github.com/Ashin-Wong/stardew-mod-localizer/releases) 里下载 `星露谷Mod汉化-免安装版.zip`，解压得到三个单文件 exe，电脑上不需要装 Python：
+
+```
+星露谷Mod汉化.exe 自检
+星露谷Mod汉化.exe 准备 "…\Stardew Valley\Mods"
+星露谷Mod汉化.exe 安装 "…\Stardew Valley\Mods"
+星露谷Mod汉化.exe 体检 "…\Stardew Valley\Mods"
+```
+
+- 双击不给参数会弹出用法说明；`工作区` 就生成在 exe 旁边
+- `名词核对.exe`、`dll文案.exe` 是另两个进阶工具，用法和同名 .py 一致
+- 交给 AI 跑时，把命令里的 `python 一键汉化.py` 换成 `星露谷Mod汉化.exe` 即可
+
+想自己打包：双击 `打包成exe.bat`（只在有 Python 的机器上做一次，产物给别人用就不用装 Python）。
+
+</details>
+
+<details>
 <summary><b>▶ 「带不带英文」怎么判</b></summary>
 
 只看一件事：这个位置能不能直接改语言文件。
@@ -155,7 +176,7 @@ AI任务书.md         给 AI 执行代理看的完整流程（一句话就能�
 名词核对.py          装完再跑一遍：查缺键、未翻、与官方译名不一致
 dll文案.py          .dll 里 #US 堆字符串的原地替换
 dll_npc_name.ps1    GMCM 里 NPC 名单显示英文时改 IL
-*.bat               双击即用的三个入口
+*.bat               双击即用的三个入口；打包成exe.bat 用来自制免安装 exe
 examples/           三个假 mod，可跑 python 一键汉化.py 自检 examples\Mods
 工作区/             运行产物（清单、批次、记忆库、报告），已 gitignore
 ```
