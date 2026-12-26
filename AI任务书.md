@@ -110,6 +110,13 @@ python dll文案.py 翻译  <某个.dll>  对照表.json   # 原地替换，自�
 python dll文案.py 还原  <某个.dll>
 ```
 
+仓库 `dll对照表/` 里已经放了两份现成对照表（`AutoAnimalDoors.json`、`SkipFishingMinigame.json`）。这两个 mod 要重打补丁时直接拿来用，不用重新翻：
+
+```
+python dll文案.py 翻译 "<Mods>\AutoAnimalDoors\AutoAnimalDoors.dll" "dll对照表\AutoAnimalDoors.json"
+python dll文案.py 翻译 "<Mods>\SkipFishingMinigameDotnet5\SkipFishingMinigame.dll" "dll对照表\SkipFishingMinigame.json"
+```
+
 规则：`{0}` 等占位符原位；容量按原文分配，**不得超字数**；写盘后断言失败说明长度算错，用 `还原` 回滚重做。
 
 **B. NPC 名单显示内部 ID（如 `Abigail`）**
