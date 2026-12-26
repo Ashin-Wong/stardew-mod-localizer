@@ -49,6 +49,8 @@
 | `润色` / `纯中文` | 挑出翻译腔句子供二改 / 清掉旧的中英并排尾巴 |
 | `撤销` / `自检` | 用 `.bak` 还原 / 证明只用标准库、能否找到 Mods |
 
+> 装完之后想再查一遍漏译：跑 `python 名词核对.py "<Mods 路径>"`。它会报四类、「缺键 / 整条未翻 / 中文里夹英文 / 与官方译名不一致」，其中最后一类只是提醒（通用词如箱子/宝箱按语境取舍）；自备 `术语表.csv` 才会比对官方译名，加 `--csv 报告.csv` 存明细。
+
 <details>
 <summary><b>▶ 不想交给 AI：自己一步步跑</b></summary>
 
@@ -76,7 +78,7 @@ python dll文案.py 还原  <某个.dll>
 powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dll>
 ```
 
-`#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。
+`#US` 堆每条容量按原文分配，中文塞满后没多余字节放英文；mod 升级会整包覆盖，需重打补丁。另外写对照表时，**译文末尾不要带空格**（工具回读断言会把它判为长度不对），想要冒号就用全角「：」。
 
 </details>
 
@@ -95,9 +97,9 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 <details>
 <summary><b>▶ 可选数据文件（本仓库不附带）</b></summary>
 
-`术语表.csv`（官方译名词表）与 `官方对照.csv`（官方整句中英对照）由**游戏本体的官方文本**整理而来，版权属于游戏作者，所以不随仓库分发。
+`术语表.csv`（官方译名词表，带分类列）与 `官方对照.csv`（官方整句中英对照）由**游戏本体的官方文本**整理而来，版权属于游戏作者，所以不随仓库分发。
 
-没有它们也能跑：`准备` 会跳过官方库匹配，直接进 AI 翻译。自己整理一份放脚本同目录、用上面这两个文件名，就会被自动读进去。
+没有它们也能跑：`准备` 会跳过官方库匹配，`名词核对.py` 只查缺键与未翻；自己整理一份放脚本同目录、用上面这两个文件名，就会被自动读进去。
 
 </details>
 
@@ -117,6 +119,7 @@ powershell dll_npc_name.ps1 -Action check|patch|restore -Dll <NPCMapLocations.dl
 AI任务书.md         给 AI 执行代理看的完整流程（一句话就能开跑的关键）
 一键汉化.py          命令行主入口（准备/安装/体检/名称…）
 汉化流水线.py        内核：扫描、抽取、写入、校验、双语规则
+名词核对.py          装完再跑一遍：查缺键、未翻、与官方译名不一致
 dll文案.py          .dll 里 #US 堆字符串的原地替换
 dll_npc_name.ps1    GMCM 里 NPC 名单显示英文时改 IL
 *.bat               双击即用的三个入口
@@ -142,6 +145,6 @@ A dependency-free toolkit that localizes Stardew Valley mods into Chinese: fills
 我的 mod 文件夹路径是：<your Mods folder>
 ```
 
-The agent reads [AI任务书.md](AI任务书.md) and does the rest. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
+The agent reads [AI任务书.md](AI任务书.md) and does the rest. `名词核对.py` re-checks an already-localized Mods folder for missing keys, untranslated values and official-term mismatches. Official game text tables are **not** bundled; supply your own `术语表.csv` / `官方对照.csv`. Licensed MIT.
 
 </details>
